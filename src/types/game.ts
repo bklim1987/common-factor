@@ -1,5 +1,4 @@
-export const NUMBERS = [1, 1, 1, 5, 7, 11] as const;
-export type PuzzleNumber = 1 | 5 | 7 | 11;
+export type PuzzleNumber = 1 | 2 | 3 | 5 | 7 | 11;
 
 export type MultiplierCard = 2 | 3;
 export const MULTIPLIER_CARDS: MultiplierCard[] = [2, 3];

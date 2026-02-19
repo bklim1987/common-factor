@@ -10,12 +10,13 @@ import type {
   MultiplierCard,
   MultiplierPlacements,
 } from '../types/game';
-import { getAllPuzzles, validateAnswer, generateAdvancedPuzzle } from '../lib/puzzleEngine';
+import { getAllBasicPuzzles, validateAnswer, generateAdvancedPuzzle } from '../lib/puzzleEngine';
 
-const BASE_NUMBERS: PuzzleNumber[] = [1, 1, 1, 5, 7, 11];
+const BASIC_NUMBERS: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
+const ADVANCED_NUMBERS: PuzzleNumber[] = [1, 1, 1, 5, 7, 11];
 
 function selectOnePuzzle() {
-  const puzzles = getAllPuzzles();
+  const puzzles = getAllBasicPuzzles();
   return puzzles[Math.floor(Math.random() * puzzles.length)];
 }
 
@@ -115,7 +116,8 @@ export function useSoloGameState() {
           delete currentMultiplierPlacements[position];
         } else {
           const placedCounts = countValues(currentPlacements);
-          const totalAvailable = BASE_NUMBERS.filter((n) => n === num).length;
+          const numbers = prev.difficulty === 'advanced' ? ADVANCED_NUMBERS : BASIC_NUMBERS;
+          const totalAvailable = numbers.filter((n) => n === num).length;
           const currentlyPlaced = placedCounts.get(num) ?? 0;
           const alreadyAtPosition = currentPlacements[position] === num;
 
@@ -219,7 +221,7 @@ export function useSoloGameState() {
     setState((prev) => {
       if (!prev.puzzle) return prev;
 
-      const isCorrect = validateAnswer(prev.placements, prev.puzzle.products, prev.multiplierPlacements);
+      const isCorrect = validateAnswer(prev.placements, prev.puzzle.products, prev.multiplierPlacements, prev.difficulty);
       const attempts = prev.currentAttempts + 1;
       const now = Date.now();
       const timeMs = prev.roundStartTime ? now - prev.roundStartTime : 0;

@@ -10,7 +10,8 @@ import type {
 } from '../types/game';
 import { ALL_POSITIONS } from '../types/game';
 
-const BASE_NUMBERS: PuzzleNumber[] = [1, 1, 1, 5, 7, 11];
+const BASIC_NUMBERS: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
+const ADVANCED_NUMBERS: PuzzleNumber[] = [1, 1, 1, 5, 7, 11];
 
 interface Arrangement {
   top: PuzzleNumber;
@@ -51,22 +52,23 @@ function productKey(p: TriangleProducts): string {
   return `${p.top}-${p.bottomLeft}-${p.bottomRight}`;
 }
 
-let puzzleCatalog: Map<string, Puzzle> | null = null;
+let basicCatalog: Map<string, Puzzle> | null = null;
+let advancedCatalog: Map<string, Puzzle> | null = null;
 
-function buildCatalog(): Map<string, Puzzle> {
-  if (puzzleCatalog) return puzzleCatalog;
+function buildCatalogForNumbers(numbers: PuzzleNumber[], cache: { value: Map<string, Puzzle> | null }): Map<string, Puzzle> {
+  if (cache.value) return cache.value;
 
   const catalog = new Map<string, Puzzle>();
   const indices = [0, 1, 2, 3, 4, 5];
 
   for (const perm of indexPermutations(indices)) {
     const arr: Arrangement = {
-      top: BASE_NUMBERS[perm[0]],
-      middleLeft: BASE_NUMBERS[perm[1]],
-      middleRight: BASE_NUMBERS[perm[2]],
-      bottomLeft: BASE_NUMBERS[perm[3]],
-      bottomCenter: BASE_NUMBERS[perm[4]],
-      bottomRight: BASE_NUMBERS[perm[5]],
+      top: numbers[perm[0]],
+      middleLeft: numbers[perm[1]],
+      middleRight: numbers[perm[2]],
+      bottomLeft: numbers[perm[3]],
+      bottomCenter: numbers[perm[4]],
+      bottomRight: numbers[perm[5]],
     };
     const products = computeProducts(arr);
     const key = productKey(products);
@@ -97,17 +99,26 @@ function buildCatalog(): Map<string, Puzzle> {
     }
   }
 
-  puzzleCatalog = catalog;
+  cache.value = catalog;
   return catalog;
 }
 
+const basicCache = { value: basicCatalog };
+const advancedCache = { value: advancedCatalog };
+
+function getBasicCatalog() { return buildCatalogForNumbers(BASIC_NUMBERS, basicCache); }
+function getAdvancedCatalog() { return buildCatalogForNumbers(ADVANCED_NUMBERS, advancedCache); }
+
 export function getAllPuzzles(): Puzzle[] {
-  const catalog = buildCatalog();
-  return Array.from(catalog.values());
+  return Array.from(getAdvancedCatalog().values());
+}
+
+export function getAllBasicPuzzles(): Puzzle[] {
+  return Array.from(getBasicCatalog().values());
 }
 
 export function selectTwoPuzzles(): [Puzzle, Puzzle] {
-  const puzzles = getAllPuzzles();
+  const puzzles = getAllBasicPuzzles();
   const idx1 = Math.floor(Math.random() * puzzles.length);
   let idx2 = Math.floor(Math.random() * (puzzles.length - 1));
   if (idx2 >= idx1) idx2++;
@@ -119,7 +130,7 @@ function shuffled<T>(arr: T[]): T[] {
 }
 
 export function generateAdvancedPuzzle(): Puzzle {
-  const basePuzzles = getAllPuzzles();
+  const basePuzzles = Array.from(getAdvancedCatalog().values());
 
   for (const base of shuffled(basePuzzles)) {
     const sol = base.solutions[0];
@@ -175,7 +186,7 @@ export function generateAdvancedPuzzle(): Puzzle {
     }
   }
 
-  const fallback = basePuzzles[0];
+  const fallback = Array.from(getAdvancedCatalog().values())[0];
   const sol = fallback.solutions[0];
   const arr: Arrangement = {
     top: sol.top,
@@ -204,7 +215,8 @@ export function generateAdvancedPuzzles(): [Puzzle, Puzzle] {
 export function validateAnswer(
   placements: Placements,
   target: TriangleProducts,
-  multiplierPlacements?: MultiplierPlacements
+  multiplierPlacements?: MultiplierPlacements,
+  difficulty: 'basic' | 'advanced' = 'basic'
 ): boolean {
   for (const pos of ALL_POSITIONS) {
     if (placements[pos] == null) return false;
@@ -212,7 +224,8 @@ export function validateAnswer(
 
   const placedValues = ALL_POSITIONS.map((p) => placements[p]!);
   const placedSorted = [...placedValues].sort((a, b) => a - b);
-  const expectedSorted = [...BASE_NUMBERS].sort((a, b) => a - b);
+  const expectedNumbers = difficulty === 'advanced' ? ADVANCED_NUMBERS : BASIC_NUMBERS;
+  const expectedSorted = [...expectedNumbers].sort((a, b) => a - b);
   if (placedSorted.join(',') !== expectedSorted.join(',')) return false;
 
   const getEffective = (pos: Position): number => {

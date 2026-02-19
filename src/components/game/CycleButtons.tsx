@@ -1,14 +1,17 @@
 import { ChevronUp, ChevronDown } from 'lucide-react';
-import type { PuzzleNumber, Placements, Position } from '../../types/game';
+import type { PuzzleNumber, Placements, Position, Difficulty } from '../../types/game';
 
-const ALL_NUMBERS: PuzzleNumber[] = [1, 1, 1, 5, 7, 11];
-const UNIQUE_NUMBERS: PuzzleNumber[] = [1, 5, 7, 11];
+const BASIC_ALL: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
+const BASIC_UNIQUE: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
+const ADVANCED_ALL: PuzzleNumber[] = [1, 1, 1, 5, 7, 11];
+const ADVANCED_UNIQUE: PuzzleNumber[] = [1, 5, 7, 11];
 
 interface CycleButtonsProps {
   position: Position;
   placements: Placements;
   locked: boolean;
   accentColor: string;
+  difficulty?: Difficulty;
   onPlace: (position: Position, num: PuzzleNumber | null) => void;
   onRemoveMultiplier?: (position: Position) => void;
   horizontal?: boolean;
@@ -19,10 +22,14 @@ export default function CycleButtons({
   placements,
   locked,
   accentColor,
+  difficulty = 'basic',
   onPlace,
   onRemoveMultiplier,
   horizontal = false,
 }: CycleButtonsProps) {
+  const allNumbers = difficulty === 'advanced' ? ADVANCED_ALL : BASIC_ALL;
+  const uniqueNumbers = difficulty === 'advanced' ? ADVANCED_UNIQUE : BASIC_UNIQUE;
+
   const currentValue = placements[position] ?? null;
 
   const otherPlacedCounts = new Map<PuzzleNumber, number>();
@@ -32,8 +39,8 @@ export default function CycleButtons({
     }
   }
 
-  const available: PuzzleNumber[] = UNIQUE_NUMBERS.filter((n) => {
-    const total = ALL_NUMBERS.filter((x) => x === n).length;
+  const available: PuzzleNumber[] = uniqueNumbers.filter((n) => {
+    const total = allNumbers.filter((x) => x === n).length;
     const usedElsewhere = otherPlacedCounts.get(n) ?? 0;
     return total - usedElsewhere > 0;
   });

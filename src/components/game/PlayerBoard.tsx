@@ -237,6 +237,7 @@ export default function PlayerBoard({
             placements={placements}
             locked={locked}
             accentColor={accentColor}
+            difficulty={isAdvanced ? 'advanced' : 'basic'}
             onPlace={onPlace}
             onRemoveMultiplier={onRemoveMultiplier}
           />
@@ -254,6 +255,7 @@ export default function PlayerBoard({
             placements={placements}
             locked={locked}
             accentColor={accentColor}
+            difficulty={isAdvanced ? 'advanced' : 'basic'}
             onDragStart={() => {}}
             onNumberClick={handleNumberClick}
             onTouchStartNumber={(num, e) => !locked && startTracking('pool', num, e)}
@@ -327,6 +329,7 @@ interface CycleButtonsOverlayProps {
   placements: Placements;
   locked: boolean;
   accentColor: string;
+  difficulty?: import('../../types/game').Difficulty;
   onPlace: (position: Position, num: PuzzleNumber | null) => void;
   onRemoveMultiplier?: (position: Position) => void;
 }
@@ -335,6 +338,7 @@ function CycleButtonsOverlay({
   placements,
   locked,
   accentColor,
+  difficulty = 'basic',
   onPlace,
   onRemoveMultiplier,
 }: CycleButtonsOverlayProps) {
@@ -373,6 +377,7 @@ function CycleButtonsOverlay({
             placements={placements}
             locked={locked}
             accentColor={accentColor}
+            difficulty={difficulty}
             onPlace={onPlace}
             onRemoveMultiplier={onRemoveMultiplier}
             horizontal={position === 'bottomCenter'}

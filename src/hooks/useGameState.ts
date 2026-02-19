@@ -15,7 +15,8 @@ import type {
 import { selectTwoPuzzles, validateAnswer, generateAdvancedPuzzles } from '../lib/puzzleEngine';
 import { createSession, saveRound, saveResult } from '../lib/gameDb';
 
-const BASE_NUMBERS: PuzzleNumber[] = [1, 1, 1, 5, 7, 11];
+const BASIC_NUMBERS: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
+const ADVANCED_NUMBERS: PuzzleNumber[] = [1, 1, 1, 5, 7, 11];
 
 function countValues(placements: Placements): Map<PuzzleNumber, number> {
   const counts = new Map<PuzzleNumber, number>();
@@ -155,14 +156,16 @@ export function useGameState() {
         ? validateAnswer(
             p1.placements,
             currentState.player1Puzzle!.products,
-            p1.multiplierPlacements
+            p1.multiplierPlacements,
+            currentState.difficulty
           )
         : false;
       const p2Correct = p2.submitted
         ? validateAnswer(
             p2.placements,
             currentState.player2Puzzle!.products,
-            p2.multiplierPlacements
+            p2.multiplierPlacements,
+            currentState.difficulty
           )
         : false;
 
@@ -293,7 +296,8 @@ export function useGameState() {
           delete currentMultiplierPlacements[position];
         } else {
           const placedCounts = countValues(currentPlacements);
-          const totalAvailable = BASE_NUMBERS.filter((n) => n === num).length;
+          const numbers = prev.difficulty === 'advanced' ? ADVANCED_NUMBERS : BASIC_NUMBERS;
+          const totalAvailable = numbers.filter((n) => n === num).length;
           const currentlyPlaced = placedCounts.get(num) ?? 0;
           const alreadyAtPosition = currentPlacements[position] === num;
 
