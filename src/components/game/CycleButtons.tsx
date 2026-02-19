@@ -3,8 +3,8 @@ import type { PuzzleNumber, Placements, Position, Difficulty } from '../../types
 
 const BASIC_ALL: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
 const BASIC_UNIQUE: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
-const ADVANCED_ALL: PuzzleNumber[] = [1, 1, 1, 5, 7, 11];
-const ADVANCED_UNIQUE: PuzzleNumber[] = [1, 5, 7, 11];
+const ADVANCED_ALL: PuzzleNumber[] = [1, 1, 5, 7, 11, 13];
+const ADVANCED_UNIQUE: PuzzleNumber[] = [1, 5, 7, 11, 13];
 
 interface CycleButtonsProps {
   position: Position;

@@ -13,7 +13,7 @@ import type {
 import { getAllBasicPuzzles, validateAnswer, generateAdvancedPuzzle } from '../lib/puzzleEngine';
 
 const BASIC_NUMBERS: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
-const ADVANCED_NUMBERS: PuzzleNumber[] = [1, 1, 1, 5, 7, 11];
+const ADVANCED_NUMBERS: PuzzleNumber[] = [1, 1, 5, 7, 11, 13];
 
 function selectOnePuzzle() {
   const puzzles = getAllBasicPuzzles();

@@ -16,7 +16,7 @@ import { selectTwoPuzzles, validateAnswer, generateAdvancedPuzzles } from '../li
 import { createSession, saveRound, saveResult } from '../lib/gameDb';
 
 const BASIC_NUMBERS: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
-const ADVANCED_NUMBERS: PuzzleNumber[] = [1, 1, 1, 5, 7, 11];
+const ADVANCED_NUMBERS: PuzzleNumber[] = [1, 1, 5, 7, 11, 13];
 
 function countValues(placements: Placements): Map<PuzzleNumber, number> {
   const counts = new Map<PuzzleNumber, number>();

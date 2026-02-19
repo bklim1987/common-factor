@@ -11,7 +11,7 @@ import type {
 import { ALL_POSITIONS } from '../types/game';
 
 const BASIC_NUMBERS: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
-const ADVANCED_NUMBERS: PuzzleNumber[] = [1, 1, 1, 5, 7, 11];
+const ADVANCED_NUMBERS: PuzzleNumber[] = [1, 1, 5, 7, 11, 13];
 
 interface Arrangement {
   top: PuzzleNumber;
@@ -162,9 +162,9 @@ export function generateAdvancedPuzzle(): Puzzle {
       const newProducts = computeProducts(arr, multPlacement);
 
       if (
-        newProducts.top < 1 || newProducts.top > 999 ||
-        newProducts.bottomLeft < 1 || newProducts.bottomLeft > 999 ||
-        newProducts.bottomRight < 1 || newProducts.bottomRight > 999
+        newProducts.top < 1 || newProducts.top > 1001 ||
+        newProducts.bottomLeft < 1 || newProducts.bottomLeft > 1001 ||
+        newProducts.bottomRight < 1 || newProducts.bottomRight > 1001
       ) continue;
 
       if (

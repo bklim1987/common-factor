@@ -1,7 +1,7 @@
 import type { PuzzleNumber, Placements, Difficulty } from '../../types/game';
 
 const BASIC_POOL: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
-const ADVANCED_POOL: PuzzleNumber[] = [1, 1, 1, 5, 7, 11];
+const ADVANCED_POOL: PuzzleNumber[] = [1, 1, 5, 7, 11, 13];
 
 interface NumberPoolProps {
   placements: Placements;
