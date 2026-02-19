@@ -1,12 +1,22 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo, useCallback } from 'react';
 import { Send, RefreshCw } from 'lucide-react';
-import type { SoloGameState, Position, PuzzleNumber, Placements, MultiplierCard } from '../../types/game';
+import type { SoloGameState, Position, PuzzleNumber, Placements, MultiplierCard, Difficulty } from '../../types/game';
 import TriangleSVG from '../game/TriangleSVG';
 import NumberPool from '../game/NumberPool';
 import MultiplierPool from '../game/MultiplierPool';
 import Timer from '../game/Timer';
 import CycleButtons from '../game/CycleButtons';
 import { useTouchDrag } from '../../hooks/useTouchDrag';
+
+const BASIC_POOL: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
+const ADVANCED_POOL: PuzzleNumber[] = [1, 1, 5, 7, 11, 13];
+
+function countAvailableOnes(placements: Placements, difficulty: Difficulty): number {
+  const pool = difficulty === 'advanced' ? ADVANCED_POOL : BASIC_POOL;
+  const onesInPool = pool.filter(n => n === 1).length;
+  const placedOnes = Object.values(placements).filter(v => v === 1).length;
+  return onesInPool - placedOnes;
+}
 
 interface SoloGameScreenProps {
   state: SoloGameState;
@@ -33,6 +43,11 @@ export default function SoloGameScreen({
   const [activeMultiplier, setActiveMultiplier] = useState<MultiplierCard | null>(null);
   const [dragOverPosition, setDragOverPosition] = useState<Position | null>(null);
   const svgContainerRef = useRef<HTMLDivElement>(null);
+  const availableOnes = useMemo(() => countAvailableOnes(placements, difficulty), [placements, difficulty]);
+
+  const canAutoFillOneAt = useCallback((position: Position): boolean => {
+    return placements[position] == null && availableOnes > 0;
+  }, [placements, availableOnes]);
 
   const { touchDrag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier } = useTouchDrag(
     svgContainerRef,
@@ -40,6 +55,7 @@ export default function SoloGameScreen({
     onSwap,
     onPlaceMultiplier,
     onPeelMultiplier,
+    canAutoFillOneAt,
   );
 
   if (!puzzle) return null;
@@ -60,6 +76,10 @@ export default function SoloGameScreen({
 
     if (activeMultiplier !== null) {
       if (placements[position] != null) {
+        onPlaceMultiplier(position, activeMultiplier);
+        setActiveMultiplier(null);
+      } else if (canAutoFillOneAt(position)) {
+        onPlace(position, 1 as PuzzleNumber);
         onPlaceMultiplier(position, activeMultiplier);
         setActiveMultiplier(null);
       }
@@ -121,6 +141,9 @@ export default function SoloGameScreen({
 
     if (multiplierStr && (source === 'multiplier-pool' || source === 'circle-multiplier-peel')) {
       const card = Number(multiplierStr) as MultiplierCard;
+      if (canAutoFillOneAt(position)) {
+        onPlace(position, 1 as PuzzleNumber);
+      }
       onPlaceMultiplier(position, card);
       return;
     }
@@ -226,6 +249,7 @@ export default function SoloGameScreen({
             dragOverPosition={effectiveDragOver}
             locked={locked}
             accentColor={accentColor}
+            canAutoFillOneAt={isAdvanced ? canAutoFillOneAt : undefined}
             onCircleClick={handleCircleClick}
             onDragOver={handleDragOverCircle}
             onDrop={handleDropOnCircle}

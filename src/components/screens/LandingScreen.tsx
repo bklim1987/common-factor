@@ -106,7 +106,7 @@ function AdvancedRulesModal({ onClose }: { onClose: () => void }) {
           <div>
             <p className="text-amber-400 font-semibold mb-2">数字池</p>
             <div className="flex gap-2 mb-3">
-              {[1, 1, 1, 5, 7, 11].map((n, i) => (
+              {[1, 1, 5, 7, 11, 13].map((n, i) => (
                 <div
                   key={i}
                   className="w-10 h-10 rounded-lg flex items-center justify-center font-bold text-white text-sm"
@@ -116,7 +116,7 @@ function AdvancedRulesModal({ onClose }: { onClose: () => void }) {
                 </div>
               ))}
             </div>
-            <p>将 <span className="text-white font-semibold">1、1、1、5、7、11</span> 六个数字填入三角形的六个圆圈，三个 1 可放在不同位置。</p>
+            <p>将 <span className="text-white font-semibold">1、1、5、7、11、13</span> 六个数字填入三角形的六个圆圈，两个 1 可放在不同位置。</p>
           </div>
 
           <div>
@@ -168,6 +168,7 @@ function AdvancedRulesModal({ onClose }: { onClose: () => void }) {
               <li className="flex items-start gap-2"><span className="text-amber-500 mt-0.5">•</span>数字操作与基础模式相同</li>
               <li className="flex items-start gap-2"><span className="text-amber-500 mt-0.5">•</span>将<span className="text-white font-medium">乘数卡拖拽或点击</span>放置到圆圈上叠加</li>
               <li className="flex items-start gap-2"><span className="text-amber-500 mt-0.5">•</span>再次点击圆圈可移除乘数卡</li>
+              <li className="flex items-start gap-2"><span className="text-amber-500 mt-0.5">•</span>当数字池还有 <span className="text-white font-medium">1</span> 时，可将乘数卡直接放置到空圆圈，系统会自动填入 1</li>
             </ul>
           </div>
 
