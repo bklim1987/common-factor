@@ -154,7 +154,13 @@ export default function SoloGameScreen({
     if (numStr) {
       const num = Number(numStr) as PuzzleNumber;
       if (source === 'circle' && sourcePos) {
-        onSwap(sourcePos as Position, position);
+        const targetValue = placements[position];
+        if (targetValue != null) {
+          onSwap(sourcePos as Position, position);
+        } else {
+          onPlace(position, num);
+          onPlace(sourcePos as Position, null);
+        }
       } else {
         onPlace(position, num);
       }

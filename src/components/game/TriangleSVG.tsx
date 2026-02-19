@@ -229,20 +229,18 @@ export default function TriangleSVG({
               fill="transparent"
               stroke="none"
             />
-            {(value != null || isActive || isDragOver) && (
+            {(value != null || isActive || isDragOver || canReceiveMultiplier) && (
               <circle
                 cx={x}
                 cy={y}
                 r={CIRCLE_R + 6}
                 fill="none"
                 stroke={
-                  isMultiplierDragOver
-                    ? '#f59e0b'
-                    : isDragOver
-                      ? '#22c55e'
-                      : canReceiveMultiplier
-                        ? '#f59e0b'
-                        : accentColor
+                  isDragOver
+                    ? '#22c55e'
+                    : canReceiveMultiplier
+                      ? accentColor
+                      : accentColor
                 }
                 strokeWidth="2"
                 strokeOpacity="0.25"
@@ -255,17 +253,15 @@ export default function TriangleSVG({
               r={CIRCLE_R}
               fill={hasMultiplier ? 'url(#circleGradientDark)' : 'url(#circleGradient)'}
               stroke={
-                isMultiplierDragOver
-                  ? '#f59e0b'
-                  : isDragOver
-                    ? '#22c55e'
-                    : canReceiveMultiplier
-                      ? '#f59e0b'
-                      : isActive
+                isDragOver
+                  ? '#22c55e'
+                  : canReceiveMultiplier
+                    ? accentColor
+                    : isActive
+                      ? accentColor
+                      : value != null
                         ? accentColor
-                        : value != null
-                          ? accentColor
-                          : '#475569'
+                        : '#475569'
               }
               strokeWidth={isDragOver || isActive || canReceiveMultiplier ? 5 : hasMultiplier ? 3 : 2.5}
               className="transition-all duration-150"
