@@ -10,9 +10,27 @@ import type {
   Difficulty,
   MultiplierCard,
   MultiplierPlacements,
+  Placements,
 } from '../types/game';
 import { selectTwoPuzzles, validateAnswer, generateAdvancedPuzzles } from '../lib/puzzleEngine';
 import { createSession, saveRound, saveResult } from '../lib/gameDb';
+
+const BASE_NUMBERS: PuzzleNumber[] = [1, 1, 1, 5, 7, 11];
+
+function countValues(placements: Placements): Map<PuzzleNumber, number> {
+  const counts = new Map<PuzzleNumber, number>();
+  for (const val of Object.values(placements)) {
+    if (val != null) counts.set(val, (counts.get(val) ?? 0) + 1);
+  }
+  return counts;
+}
+
+function isCardUsed(card: MultiplierCard, multiplierPlacements: MultiplierPlacements): boolean {
+  for (const cards of Object.values(multiplierPlacements)) {
+    if (cards && cards.includes(card)) return true;
+  }
+  return false;
+}
 
 const OPPONENT_DEADLINE_MS = 30_000;
 
@@ -274,12 +292,20 @@ export function useGameState() {
           delete currentPlacements[position];
           delete currentMultiplierPlacements[position];
         } else {
-          for (const [pos, val] of Object.entries(currentPlacements)) {
-            if (val === num && pos !== position) {
-              delete currentPlacements[pos as Position];
-              delete currentMultiplierPlacements[pos as Position];
+          const placedCounts = countValues(currentPlacements);
+          const totalAvailable = BASE_NUMBERS.filter((n) => n === num).length;
+          const currentlyPlaced = placedCounts.get(num) ?? 0;
+          const alreadyAtPosition = currentPlacements[position] === num;
+
+          if (!alreadyAtPosition && currentlyPlaced >= totalAvailable) {
+            const positions = Object.entries(currentPlacements) as [Position, PuzzleNumber][];
+            const matchPos = positions.find(([pos, val]) => val === num && pos !== position);
+            if (matchPos) {
+              delete currentPlacements[matchPos[0]];
+              delete currentMultiplierPlacements[matchPos[0]];
             }
           }
+
           if (currentPlacements[position] !== num) {
             delete currentMultiplierPlacements[position];
           }
@@ -343,16 +369,13 @@ export function useGameState() {
         if (prev[player].submitted) return prev;
         if (prev.opponentDeadline !== null && Date.now() > prev.opponentDeadline) return prev;
         if (prev[player].placements[position] == null) return prev;
+        if (isCardUsed(card, prev[player].multiplierPlacements)) return prev;
 
         const currentMultiplierPlacements: MultiplierPlacements = { ...prev[player].multiplierPlacements };
+        const existing = currentMultiplierPlacements[position] ?? [];
+        if (existing.length >= 2) return prev;
 
-        for (const [pos, val] of Object.entries(currentMultiplierPlacements)) {
-          if (val === card) {
-            delete currentMultiplierPlacements[pos as Position];
-          }
-        }
-
-        currentMultiplierPlacements[position] = card;
+        currentMultiplierPlacements[position] = [...existing, card];
 
         return {
           ...prev,

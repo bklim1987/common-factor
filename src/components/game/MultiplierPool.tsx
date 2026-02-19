@@ -12,12 +12,15 @@ interface MultiplierPoolProps {
 }
 
 function isCardPlaced(card: MultiplierCard, multiplierPlacements: MultiplierPlacements): boolean {
-  return Object.values(multiplierPlacements).includes(card);
+  for (const cards of Object.values(multiplierPlacements)) {
+    if (cards && cards.includes(card)) return true;
+  }
+  return false;
 }
 
 function getPlacedPosition(card: MultiplierCard, multiplierPlacements: MultiplierPlacements): Position | null {
-  for (const [pos, val] of Object.entries(multiplierPlacements)) {
-    if (val === card) return pos as Position;
+  for (const [pos, cards] of Object.entries(multiplierPlacements)) {
+    if (cards && cards.includes(card)) return pos as Position;
   }
   return null;
 }

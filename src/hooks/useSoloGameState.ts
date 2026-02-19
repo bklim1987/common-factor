@@ -12,9 +12,26 @@ import type {
 } from '../types/game';
 import { getAllPuzzles, validateAnswer, generateAdvancedPuzzle } from '../lib/puzzleEngine';
 
+const BASE_NUMBERS: PuzzleNumber[] = [1, 1, 1, 5, 7, 11];
+
 function selectOnePuzzle() {
   const puzzles = getAllPuzzles();
   return puzzles[Math.floor(Math.random() * puzzles.length)];
+}
+
+function countValues(placements: Placements): Map<PuzzleNumber, number> {
+  const counts = new Map<PuzzleNumber, number>();
+  for (const val of Object.values(placements)) {
+    if (val != null) counts.set(val, (counts.get(val) ?? 0) + 1);
+  }
+  return counts;
+}
+
+function isCardUsed(card: MultiplierCard, multiplierPlacements: MultiplierPlacements): boolean {
+  for (const cards of Object.values(multiplierPlacements)) {
+    if (cards && cards.includes(card)) return true;
+  }
+  return false;
 }
 
 const initialState: SoloGameState = {
@@ -97,12 +114,20 @@ export function useSoloGameState() {
           delete currentPlacements[position];
           delete currentMultiplierPlacements[position];
         } else {
-          for (const [pos, val] of Object.entries(currentPlacements)) {
-            if (val === num && pos !== position) {
-              delete currentPlacements[pos as Position];
-              delete currentMultiplierPlacements[pos as Position];
+          const placedCounts = countValues(currentPlacements);
+          const totalAvailable = BASE_NUMBERS.filter((n) => n === num).length;
+          const currentlyPlaced = placedCounts.get(num) ?? 0;
+          const alreadyAtPosition = currentPlacements[position] === num;
+
+          if (!alreadyAtPosition && currentlyPlaced >= totalAvailable) {
+            const positions = Object.entries(currentPlacements) as [Position, PuzzleNumber][];
+            const matchPos = positions.find(([pos, val]) => val === num && pos !== position);
+            if (matchPos) {
+              delete currentPlacements[matchPos[0]];
+              delete currentMultiplierPlacements[matchPos[0]];
             }
           }
+
           if (currentPlacements[position] !== num) {
             delete currentMultiplierPlacements[position];
           }
@@ -158,16 +183,13 @@ export function useSoloGameState() {
       setState((prev) => {
         if (prev.phase !== 'playing' && prev.phase !== 'wrong') return prev;
         if (prev.placements[position] == null) return prev;
+        if (isCardUsed(card, prev.multiplierPlacements)) return prev;
 
         const currentMultiplierPlacements: MultiplierPlacements = { ...prev.multiplierPlacements };
+        const existing = currentMultiplierPlacements[position] ?? [];
+        if (existing.length >= 2) return prev;
 
-        for (const [pos, val] of Object.entries(currentMultiplierPlacements)) {
-          if (val === card) {
-            delete currentMultiplierPlacements[pos as Position];
-          }
-        }
-
-        currentMultiplierPlacements[position] = card;
+        currentMultiplierPlacements[position] = [...existing, card];
 
         return {
           ...prev,

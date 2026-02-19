@@ -1,9 +1,9 @@
-export const NUMBERS = [1, 2, 3, 5, 7, 11] as const;
-export type PuzzleNumber = (typeof NUMBERS)[number];
+export const NUMBERS = [1, 1, 1, 5, 7, 11] as const;
+export type PuzzleNumber = 1 | 5 | 7 | 11;
 
 export type MultiplierCard = 2 | 3;
 export const MULTIPLIER_CARDS: MultiplierCard[] = [2, 3];
-export type MultiplierPlacements = Partial<Record<Position, MultiplierCard>>;
+export type MultiplierPlacements = Partial<Record<Position, MultiplierCard[]>>;
 
 export type Position =
   | 'top'
@@ -29,8 +29,7 @@ export interface TriangleProducts {
 }
 
 export interface AdvancedConfig {
-  requiredPosition: Position;
-  requiredMultiplier: MultiplierCard;
+  multiplierPlacements: MultiplierPlacements;
   basePlacements: Record<Position, PuzzleNumber>;
 }
 
@@ -48,7 +47,6 @@ export type Difficulty = 'basic' | 'advanced';
 
 export type RoundWinner = 'player1' | 'player2' | 'draw';
 
-// Solo training mode types
 export type SoloPhase =
   | 'landing'
   | 'countdown'

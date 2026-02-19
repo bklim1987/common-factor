@@ -8,7 +8,9 @@ import type {
   MultiplierCard,
   AdvancedConfig,
 } from '../types/game';
-import { NUMBERS, MULTIPLIER_CARDS } from '../types/game';
+import { ALL_POSITIONS } from '../types/game';
+
+const BASE_NUMBERS: PuzzleNumber[] = [1, 1, 1, 5, 7, 11];
 
 interface Arrangement {
   top: PuzzleNumber;
@@ -19,34 +21,27 @@ interface Arrangement {
   bottomRight: PuzzleNumber;
 }
 
-function computeProducts(arr: Arrangement): TriangleProducts {
+function computeProducts(arr: Arrangement, mults?: MultiplierPlacements): TriangleProducts {
+  const eff = (pos: keyof Arrangement): number => {
+    const base = arr[pos] as number;
+    const cards = mults?.[pos as Position];
+    if (!cards || cards.length === 0) return base;
+    return cards.reduce((acc, c) => acc * c, base);
+  };
   return {
-    top: arr.top * arr.middleLeft * arr.middleRight,
-    bottomLeft: arr.middleLeft * arr.bottomLeft * arr.bottomCenter,
-    bottomRight: arr.middleRight * arr.bottomCenter * arr.bottomRight,
+    top: eff('top') * eff('middleLeft') * eff('middleRight'),
+    bottomLeft: eff('middleLeft') * eff('bottomLeft') * eff('bottomCenter'),
+    bottomRight: eff('middleRight') * eff('bottomCenter') * eff('bottomRight'),
   };
 }
 
-function computeProductsWithMultiplier(
-  arr: Arrangement,
-  position: Position,
-  multiplier: MultiplierCard
-): TriangleProducts {
-  const effective = { ...arr, [position]: (arr[position as keyof Arrangement] as number) * multiplier };
-  return {
-    top: effective.top * effective.middleLeft * effective.middleRight,
-    bottomLeft: effective.middleLeft * effective.bottomLeft * effective.bottomCenter,
-    bottomRight: effective.middleRight * effective.bottomCenter * effective.bottomRight,
-  };
-}
-
-function permutations<T>(items: T[]): T[][] {
-  if (items.length <= 1) return [items];
-  const result: T[][] = [];
-  for (let i = 0; i < items.length; i++) {
-    const rest = [...items.slice(0, i), ...items.slice(i + 1)];
-    for (const perm of permutations(rest)) {
-      result.push([items[i], ...perm]);
+function indexPermutations(indices: number[]): number[][] {
+  if (indices.length <= 1) return [indices];
+  const result: number[][] = [];
+  for (let i = 0; i < indices.length; i++) {
+    const rest = [...indices.slice(0, i), ...indices.slice(i + 1)];
+    for (const perm of indexPermutations(rest)) {
+      result.push([indices[i], ...perm]);
     }
   }
   return result;
@@ -62,16 +57,16 @@ function buildCatalog(): Map<string, Puzzle> {
   if (puzzleCatalog) return puzzleCatalog;
 
   const catalog = new Map<string, Puzzle>();
-  const nums = [...NUMBERS] as PuzzleNumber[];
+  const indices = [0, 1, 2, 3, 4, 5];
 
-  for (const perm of permutations(nums)) {
+  for (const perm of indexPermutations(indices)) {
     const arr: Arrangement = {
-      top: perm[0],
-      middleLeft: perm[1],
-      middleRight: perm[2],
-      bottomLeft: perm[3],
-      bottomCenter: perm[4],
-      bottomRight: perm[5],
+      top: BASE_NUMBERS[perm[0]],
+      middleLeft: BASE_NUMBERS[perm[1]],
+      middleRight: BASE_NUMBERS[perm[2]],
+      bottomLeft: BASE_NUMBERS[perm[3]],
+      bottomCenter: BASE_NUMBERS[perm[4]],
+      bottomRight: BASE_NUMBERS[perm[5]],
     };
     const products = computeProducts(arr);
     const key = productKey(products);
@@ -86,7 +81,17 @@ function buildCatalog(): Map<string, Puzzle> {
     };
 
     if (catalog.has(key)) {
-      catalog.get(key)!.solutions.push(solution);
+      const existing = catalog.get(key)!;
+      const isDup = existing.solutions.some(
+        (s) =>
+          s.top === solution.top &&
+          s.middleLeft === solution.middleLeft &&
+          s.middleRight === solution.middleRight &&
+          s.bottomLeft === solution.bottomLeft &&
+          s.bottomCenter === solution.bottomCenter &&
+          s.bottomRight === solution.bottomRight
+      );
+      if (!isDup) existing.solutions.push(solution);
     } else {
       catalog.set(key, { products, solutions: [solution] });
     }
@@ -109,20 +114,14 @@ export function selectTwoPuzzles(): [Puzzle, Puzzle] {
   return [puzzles[idx1], puzzles[idx2]];
 }
 
-const ALL_POSITIONS: Position[] = [
-  'top',
-  'middleLeft',
-  'middleRight',
-  'bottomLeft',
-  'bottomCenter',
-  'bottomRight',
-];
+function shuffled<T>(arr: T[]): T[] {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
 
 export function generateAdvancedPuzzle(): Puzzle {
   const basePuzzles = getAllPuzzles();
-  const shuffled = [...basePuzzles].sort(() => Math.random() - 0.5);
 
-  for (const base of shuffled) {
+  for (const base of shuffled(basePuzzles)) {
     const sol = base.solutions[0];
     const arr: Arrangement = {
       top: sol.top,
@@ -133,40 +132,46 @@ export function generateAdvancedPuzzle(): Puzzle {
       bottomRight: sol.bottomRight,
     };
 
-    const positionOrder = [...ALL_POSITIONS].sort(() => Math.random() - 0.5);
-    const cardOrder = [...MULTIPLIER_CARDS].sort(() => Math.random() - 0.5) as MultiplierCard[];
+    const multOptions: MultiplierPlacements[] = [];
 
-    for (const pos of positionOrder) {
-      for (const multiplier of cardOrder) {
-        const baseVal = arr[pos as keyof Arrangement] as number;
-        const effectiveVal = baseVal * multiplier;
-
-        const otherValues = ALL_POSITIONS
-          .filter((p) => p !== pos)
-          .map((p) => arr[p as keyof Arrangement] as number);
-
-        if (otherValues.includes(effectiveVal)) continue;
-
-        const newProducts = computeProductsWithMultiplier(arr, pos, multiplier);
-
-        if (
-          newProducts.top === base.products.top &&
-          newProducts.bottomLeft === base.products.bottomLeft &&
-          newProducts.bottomRight === base.products.bottomRight
-        ) continue;
-
-        const advancedConfig: AdvancedConfig = {
-          requiredPosition: pos,
-          requiredMultiplier: multiplier,
-          basePlacements: { ...sol },
-        };
-
-        return {
-          products: newProducts,
-          solutions: [{ ...sol }],
-          advancedConfig,
-        };
+    for (const pos of shuffled(ALL_POSITIONS)) {
+      multOptions.push({ [pos]: [2] });
+      multOptions.push({ [pos]: [3] });
+      multOptions.push({ [pos]: [2, 3] });
+    }
+    for (const posA of shuffled(ALL_POSITIONS)) {
+      for (const posB of shuffled(ALL_POSITIONS)) {
+        if (posA !== posB) {
+          multOptions.push({ [posA]: [2], [posB]: [3] });
+        }
       }
+    }
+
+    for (const multPlacement of shuffled(multOptions)) {
+      const newProducts = computeProducts(arr, multPlacement);
+
+      if (
+        newProducts.top < 1 || newProducts.top > 999 ||
+        newProducts.bottomLeft < 1 || newProducts.bottomLeft > 999 ||
+        newProducts.bottomRight < 1 || newProducts.bottomRight > 999
+      ) continue;
+
+      if (
+        newProducts.top === base.products.top &&
+        newProducts.bottomLeft === base.products.bottomLeft &&
+        newProducts.bottomRight === base.products.bottomRight
+      ) continue;
+
+      const advancedConfig: AdvancedConfig = {
+        multiplierPlacements: multPlacement,
+        basePlacements: { ...sol },
+      };
+
+      return {
+        products: newProducts,
+        solutions: [{ ...sol }],
+        advancedConfig,
+      };
     }
   }
 
@@ -180,13 +185,13 @@ export function generateAdvancedPuzzle(): Puzzle {
     bottomCenter: sol.bottomCenter,
     bottomRight: sol.bottomRight,
   };
-  const newProducts = computeProductsWithMultiplier(arr, 'top', 2);
+  const multPlacement: MultiplierPlacements = { top: [2] };
+  const newProducts = computeProducts(arr, multPlacement);
   return {
     products: newProducts,
     solutions: [{ ...sol }],
     advancedConfig: {
-      requiredPosition: 'top',
-      requiredMultiplier: 2,
+      multiplierPlacements: multPlacement,
       basePlacements: { ...sol },
     },
   };
@@ -201,23 +206,20 @@ export function validateAnswer(
   target: TriangleProducts,
   multiplierPlacements?: MultiplierPlacements
 ): boolean {
-  const positions: Position[] = [
-    'top',
-    'middleLeft',
-    'middleRight',
-    'bottomLeft',
-    'bottomCenter',
-    'bottomRight',
-  ];
-
-  for (const pos of positions) {
+  for (const pos of ALL_POSITIONS) {
     if (placements[pos] == null) return false;
   }
 
+  const placedValues = ALL_POSITIONS.map((p) => placements[p]!);
+  const placedSorted = [...placedValues].sort((a, b) => a - b);
+  const expectedSorted = [...BASE_NUMBERS].sort((a, b) => a - b);
+  if (placedSorted.join(',') !== expectedSorted.join(',')) return false;
+
   const getEffective = (pos: Position): number => {
     const base = placements[pos]!;
-    const mult = multiplierPlacements?.[pos];
-    return mult ? base * mult : base;
+    const cards = multiplierPlacements?.[pos];
+    if (!cards || cards.length === 0) return base;
+    return cards.reduce((acc, c) => acc * c, base);
   };
 
   const t = getEffective('top');
@@ -227,17 +229,11 @@ export function validateAnswer(
   const bc = getEffective('bottomCenter');
   const br = getEffective('bottomRight');
 
-  const baseNumbers = positions.map((p) => placements[p]!).sort((a, b) => a - b);
-  const expected = [...NUMBERS].sort((a, b) => a - b);
-  if (baseNumbers.join(',') !== expected.join(',')) return false;
-
-  const topProduct = t * ml * mr;
-  const bottomLeftProduct = ml * bl * bc;
-  const bottomRightProduct = mr * bc * br;
-
   return (
-    topProduct === target.top &&
-    bottomLeftProduct === target.bottomLeft &&
-    bottomRightProduct === target.bottomRight
+    t * ml * mr === target.top &&
+    ml * bl * bc === target.bottomLeft &&
+    mr * bc * br === target.bottomRight
   );
 }
+
+export type { MultiplierCard };

@@ -1,5 +1,8 @@
 import { ChevronUp, ChevronDown } from 'lucide-react';
-import { NUMBERS, type PuzzleNumber, type Placements, type Position } from '../../types/game';
+import type { PuzzleNumber, Placements, Position } from '../../types/game';
+
+const ALL_NUMBERS: PuzzleNumber[] = [1, 1, 1, 5, 7, 11];
+const UNIQUE_NUMBERS: PuzzleNumber[] = [1, 5, 7, 11];
 
 interface CycleButtonsProps {
   position: Position;
@@ -21,12 +24,19 @@ export default function CycleButtons({
   horizontal = false,
 }: CycleButtonsProps) {
   const currentValue = placements[position] ?? null;
-  const usedNumbers = new Set(
-    Object.entries(placements)
-      .filter(([pos]) => pos !== position)
-      .map(([, val]) => val)
-  );
-  const available = NUMBERS.filter((n) => !usedNumbers.has(n));
+
+  const otherPlacedCounts = new Map<PuzzleNumber, number>();
+  for (const [pos, val] of Object.entries(placements)) {
+    if (pos !== position && val != null) {
+      otherPlacedCounts.set(val as PuzzleNumber, (otherPlacedCounts.get(val as PuzzleNumber) ?? 0) + 1);
+    }
+  }
+
+  const available: PuzzleNumber[] = UNIQUE_NUMBERS.filter((n) => {
+    const total = ALL_NUMBERS.filter((x) => x === n).length;
+    const usedElsewhere = otherPlacedCounts.get(n) ?? 0;
+    return total - usedElsewhere > 0;
+  });
 
   const cycle = (direction: 1 | -1) => {
     if (locked || available.length === 0) return;

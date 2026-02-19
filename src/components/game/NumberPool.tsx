@@ -1,4 +1,6 @@
-import { NUMBERS, type PuzzleNumber, type Placements } from '../../types/game';
+import type { PuzzleNumber, Placements } from '../../types/game';
+
+const POOL_NUMBERS: PuzzleNumber[] = [1, 1, 1, 5, 7, 11];
 
 interface NumberPoolProps {
   placements: Placements;
@@ -17,15 +19,25 @@ export default function NumberPool({
   onNumberClick,
   onTouchStartNumber,
 }: NumberPoolProps) {
-  const usedNumbers = new Set(Object.values(placements));
+  const placedValues = Object.values(placements).filter((v) => v != null) as PuzzleNumber[];
+  const placedCounts = new Map<PuzzleNumber, number>();
+  for (const v of placedValues) {
+    placedCounts.set(v, (placedCounts.get(v) ?? 0) + 1);
+  }
+
+  const usedCountPerValue = new Map<PuzzleNumber, number>();
 
   return (
     <div className="flex gap-2 justify-center flex-wrap">
-      {NUMBERS.map((num) => {
-        const used = usedNumbers.has(num);
+      {POOL_NUMBERS.map((num, idx) => {
+        const usedSoFar = usedCountPerValue.get(num) ?? 0;
+        const totalPlaced = placedCounts.get(num) ?? 0;
+        const used = usedSoFar < totalPlaced;
+        usedCountPerValue.set(num, usedSoFar + 1);
+
         return (
           <button
-            key={num}
+            key={idx}
             disabled={locked || used}
             draggable={!locked && !used}
             onDragStart={(e) => {

@@ -111,25 +111,23 @@ export default function TriangleSVG({
 
       {CIRCLE_POSITIONS.map(({ x, y, position }) => {
         const value = placements[position];
-        const multiplier = multiplierPlacements[position];
-        const effectiveValue = value != null && multiplier ? value * multiplier : value;
+        const multiplierArr = multiplierPlacements[position] ?? [];
+        const hasMultiplier = multiplierArr.length > 0;
+        const effectiveValue = value != null && hasMultiplier
+          ? multiplierArr.reduce((acc, c) => acc * c, value as number)
+          : value;
+        const multLabel = hasMultiplier
+          ? multiplierArr.map((c) => `×${c}`).join('')
+          : null;
         const isActive = activePosition === position;
         const isDragOver = dragOverPosition === position;
-        const canReceiveMultiplier = activeMultiplier != null && value != null && !multiplier && !locked;
+        const canReceiveMultiplier = activeMultiplier != null && value != null && multiplierArr.length < 2 && !locked;
         const isMultiplierDragOver = isDragOver && activeMultiplier != null;
 
         return (
           <g
             key={position}
-            onClick={() => {
-              if (!locked) {
-                if (canReceiveMultiplier) {
-                  onCircleClick(position);
-                } else {
-                  onCircleClick(position);
-                }
-              }
-            }}
+            onClick={() => !locked && onCircleClick(position)}
             onDragOver={(e) => {
               if (!locked) {
                 e.preventDefault();
@@ -151,7 +149,7 @@ export default function TriangleSVG({
               cx={x}
               cy={y}
               r={CIRCLE_R}
-              fill={multiplier ? '#1c1917' : '#1e293b'}
+              fill={hasMultiplier ? '#1c1917' : '#1e293b'}
               stroke={
                 isMultiplierDragOver
                   ? '#f59e0b'
@@ -162,14 +160,14 @@ export default function TriangleSVG({
                       : isActive
                         ? accentColor
                         : value != null
-                          ? (multiplier ? '#d97706' : accentColor)
+                          ? (hasMultiplier ? '#d97706' : accentColor)
                           : '#475569'
               }
-              strokeWidth={isDragOver || isActive || canReceiveMultiplier ? 4 : multiplier ? 3 : 2.5}
+              strokeWidth={isDragOver || isActive || canReceiveMultiplier ? 4 : hasMultiplier ? 3 : 2.5}
               className="transition-all duration-150"
             />
 
-            {multiplier && (
+            {hasMultiplier && (
               <circle
                 cx={x}
                 cy={y}
@@ -185,10 +183,10 @@ export default function TriangleSVG({
             {effectiveValue != null && (
               <text
                 x={x}
-                y={y + (multiplier ? 6 : 8)}
+                y={y + (hasMultiplier ? 6 : 8)}
                 textAnchor="middle"
-                fill={multiplier ? '#fef3c7' : '#ffffff'}
-                fontSize={multiplier ? '18' : '22'}
+                fill={hasMultiplier ? '#fef3c7' : '#ffffff'}
+                fontSize={hasMultiplier ? '18' : '22'}
                 fontWeight="700"
                 className="pointer-events-none"
               >
@@ -196,7 +194,7 @@ export default function TriangleSVG({
               </text>
             )}
 
-            {multiplier && value != null && (
+            {hasMultiplier && value != null && (
               <text
                 x={x}
                 y={y + 18}
@@ -207,7 +205,7 @@ export default function TriangleSVG({
                 className="pointer-events-none"
                 opacity="0.9"
               >
-                {value}×{multiplier}
+                {value}{multLabel}
               </text>
             )}
 
@@ -224,7 +222,7 @@ export default function TriangleSVG({
               </text>
             )}
 
-            {multiplier && !locked && onRemoveMultiplier && (
+            {hasMultiplier && !locked && onRemoveMultiplier && (
               <g
                 onClick={(e) => {
                   e.stopPropagation();
