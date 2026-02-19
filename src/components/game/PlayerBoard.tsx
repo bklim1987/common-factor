@@ -177,6 +177,28 @@ export default function PlayerBoard({
       e.dataTransfer.setData('multiplier', String(card));
       e.dataTransfer.setData('source', 'circle-multiplier-peel');
       e.dataTransfer.setData('sourcePosition', position);
+
+      const ghost = document.createElement('div');
+      ghost.style.cssText = `
+        position: fixed;
+        top: -1000px;
+        left: -1000px;
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #92400e;
+        color: #fef3c7;
+        font-weight: bold;
+        font-size: 14px;
+        clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+        opacity: 0.9;
+      `;
+      ghost.textContent = `×${card}`;
+      document.body.appendChild(ghost);
+      e.dataTransfer.setDragImage(ghost, 24, 24);
+      requestAnimationFrame(() => document.body.removeChild(ghost));
     },
     [onPeelMultiplier]
   );
