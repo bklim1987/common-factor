@@ -164,7 +164,7 @@ export default function TriangleSVG({
                       : isActive
                         ? accentColor
                         : value != null
-                          ? (hasMultiplier ? '#d97706' : accentColor)
+                          ? accentColor
                           : '#475569'
               }
               strokeWidth={isDragOver || isActive || canReceiveMultiplier ? 4 : hasMultiplier ? 3 : 2.5}
