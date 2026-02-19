@@ -15,6 +15,7 @@ interface SoloGameScreenProps {
   onSubmit: () => void;
   onPlaceMultiplier: (position: Position, card: MultiplierCard) => void;
   onRemoveMultiplier: (position: Position) => void;
+  onPeelMultiplier: (position: Position) => MultiplierCard | null;
 }
 
 export default function SoloGameScreen({
@@ -24,6 +25,7 @@ export default function SoloGameScreen({
   onSubmit,
   onPlaceMultiplier,
   onRemoveMultiplier,
+  onPeelMultiplier,
 }: SoloGameScreenProps) {
   const { puzzle, placements, multiplierPlacements, currentRound, roundStartTime, phase, roundResults, difficulty } = state;
 
@@ -32,11 +34,12 @@ export default function SoloGameScreen({
   const [dragOverPosition, setDragOverPosition] = useState<Position | null>(null);
   const svgContainerRef = useRef<HTMLDivElement>(null);
 
-  const { touchDrag, startTracking, startTrackingMultiplier } = useTouchDrag(
+  const { touchDrag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier } = useTouchDrag(
     svgContainerRef,
     onPlace,
     onSwap,
     onPlaceMultiplier,
+    onPeelMultiplier,
   );
 
   if (!puzzle) return null;
@@ -116,7 +119,7 @@ export default function SoloGameScreen({
     const multiplierStr = e.dataTransfer.getData('multiplier');
     const source = e.dataTransfer.getData('source');
 
-    if (multiplierStr && source === 'multiplier-pool') {
+    if (multiplierStr && (source === 'multiplier-pool' || source === 'circle-multiplier-peel')) {
       const card = Number(multiplierStr) as MultiplierCard;
       onPlaceMultiplier(position, card);
       return;
@@ -138,6 +141,13 @@ export default function SoloGameScreen({
   const handleDragStartFromCircle = (position: Position, _num: PuzzleNumber, e: React.DragEvent) => {
     e.dataTransfer.setData('number', String(_num));
     e.dataTransfer.setData('source', 'circle');
+    e.dataTransfer.setData('sourcePosition', position);
+  };
+
+  const handlePeelMultiplierDragStart = (position: Position, card: MultiplierCard, e: React.DragEvent) => {
+    onPeelMultiplier(position);
+    e.dataTransfer.setData('multiplier', String(card));
+    e.dataTransfer.setData('source', 'circle-multiplier-peel');
     e.dataTransfer.setData('sourcePosition', position);
   };
 
@@ -223,6 +233,8 @@ export default function SoloGameScreen({
             onDragStart={handleDragStartFromCircle}
             onTouchStartCircle={(pos, num, e) => !locked && startTracking(pos, num, e)}
             onRemoveMultiplier={!locked ? onRemoveMultiplier : undefined}
+            onPeelMultiplierDragStart={!locked && isAdvanced ? handlePeelMultiplierDragStart : undefined}
+            onPeelMultiplierTouchStart={!locked && isAdvanced ? (pos, card, e) => startTrackingPeelMultiplier(pos, card, e) : undefined}
           />
           <CycleButtonsOverlay
             placements={placements}

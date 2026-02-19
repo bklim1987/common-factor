@@ -8,6 +8,7 @@ interface GameScreenProps {
   onSubmit: (player: 'player1' | 'player2') => void;
   onPlaceMultiplier: (player: 'player1' | 'player2', position: Position, card: MultiplierCard) => void;
   onRemoveMultiplier: (player: 'player1' | 'player2', position: Position) => void;
+  onPeelMultiplier: (player: 'player1' | 'player2', position: Position) => MultiplierCard | null;
 }
 
 export default function GameScreen({
@@ -17,6 +18,7 @@ export default function GameScreen({
   onSubmit,
   onPlaceMultiplier,
   onRemoveMultiplier,
+  onPeelMultiplier,
 }: GameScreenProps) {
   const { player1, player2, player1Puzzle, player2Puzzle, currentRound, totalRounds, roundResults, roundStartTime, opponentDeadline, difficulty } = state;
 
@@ -67,6 +69,7 @@ export default function GameScreen({
             onSubmit={() => onSubmit('player1')}
             onPlaceMultiplier={(pos, card) => onPlaceMultiplier('player1', pos, card)}
             onRemoveMultiplier={(pos) => onRemoveMultiplier('player1', pos)}
+            onPeelMultiplier={(pos) => onPeelMultiplier('player1', pos)}
           />
         </div>
 
@@ -91,6 +94,7 @@ export default function GameScreen({
             onSubmit={() => onSubmit('player2')}
             onPlaceMultiplier={(pos, card) => onPlaceMultiplier('player2', pos, card)}
             onRemoveMultiplier={(pos) => onRemoveMultiplier('player2', pos)}
+            onPeelMultiplier={(pos) => onPeelMultiplier('player2', pos)}
           />
         </div>
       </div>

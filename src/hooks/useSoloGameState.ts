@@ -217,6 +217,31 @@ export function useSoloGameState() {
     []
   );
 
+  const peelMultiplier = useCallback(
+    (position: Position): MultiplierCard | null => {
+      let peeled: MultiplierCard | null = null;
+      setState((prev) => {
+        if (prev.phase !== 'playing' && prev.phase !== 'wrong') return prev;
+        const stack = prev.multiplierPlacements[position];
+        if (!stack || stack.length === 0) return prev;
+        peeled = stack[stack.length - 1];
+        const newStack = stack.slice(0, -1);
+        const currentMultiplierPlacements: MultiplierPlacements = { ...prev.multiplierPlacements };
+        if (newStack.length === 0) {
+          delete currentMultiplierPlacements[position];
+        } else {
+          currentMultiplierPlacements[position] = newStack;
+        }
+        return {
+          ...prev,
+          multiplierPlacements: currentMultiplierPlacements,
+        };
+      });
+      return peeled;
+    },
+    []
+  );
+
   const submitAnswer = useCallback(() => {
     setState((prev) => {
       if (!prev.puzzle) return prev;
@@ -314,6 +339,7 @@ export function useSoloGameState() {
     swapPositions,
     placeMultiplier,
     removeMultiplier,
+    peelMultiplier,
     submitAnswer,
     continueAfterWrong,
     nextQuestion,

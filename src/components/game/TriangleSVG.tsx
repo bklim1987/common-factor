@@ -33,6 +33,8 @@ interface TriangleSVGProps {
   onDragStart: (position: Position, num: PuzzleNumber, e: React.DragEvent) => void;
   onTouchStartCircle: (position: Position, num: PuzzleNumber, e: React.TouchEvent) => void;
   onRemoveMultiplier?: (position: Position) => void;
+  onPeelMultiplierDragStart?: (position: Position, card: MultiplierCard, e: React.DragEvent) => void;
+  onPeelMultiplierTouchStart?: (position: Position, card: MultiplierCard, e: React.TouchEvent) => void;
 }
 
 export default function TriangleSVG({
@@ -51,6 +53,8 @@ export default function TriangleSVG({
   onDragStart,
   onTouchStartCircle,
   onRemoveMultiplier,
+  onPeelMultiplierDragStart,
+  onPeelMultiplierTouchStart,
 }: TriangleSVGProps) {
   const getPos = (p: Position) => CIRCLE_POSITIONS.find((c) => c.position === p)!;
 
@@ -252,12 +256,21 @@ export default function TriangleSVG({
                 width={CIRCLE_R * 2}
                 height={CIRCLE_R * 2}
               >
-                <div
-                  draggable
-                  onDragStart={(e) => onDragStart(position, value, e)}
-                  onTouchStart={(e) => onTouchStartCircle(position, value, e)}
-                  style={{ width: '100%', height: '100%', cursor: 'grab' }}
-                />
+                {hasMultiplier && onPeelMultiplierDragStart && onPeelMultiplierTouchStart ? (
+                  <div
+                    draggable
+                    onDragStart={(e) => onPeelMultiplierDragStart(position, multiplierArr[multiplierArr.length - 1], e)}
+                    onTouchStart={(e) => onPeelMultiplierTouchStart(position, multiplierArr[multiplierArr.length - 1], e)}
+                    style={{ width: '100%', height: '100%', cursor: 'grab' }}
+                  />
+                ) : (
+                  <div
+                    draggable
+                    onDragStart={(e) => onDragStart(position, value, e)}
+                    onTouchStart={(e) => onTouchStartCircle(position, value, e)}
+                    style={{ width: '100%', height: '100%', cursor: 'grab' }}
+                  />
+                )}
               </foreignObject>
             )}
           </g>

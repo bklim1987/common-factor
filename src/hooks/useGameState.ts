@@ -412,6 +412,35 @@ export function useGameState() {
     []
   );
 
+  const peelMultiplier = useCallback(
+    (player: 'player1' | 'player2', position: Position): MultiplierCard | null => {
+      let peeled: MultiplierCard | null = null;
+      setState((prev) => {
+        if (prev[player].submitted) return prev;
+        if (prev.opponentDeadline !== null && Date.now() > prev.opponentDeadline) return prev;
+        const stack = prev[player].multiplierPlacements[position];
+        if (!stack || stack.length === 0) return prev;
+        peeled = stack[stack.length - 1];
+        const newStack = stack.slice(0, -1);
+        const currentMultiplierPlacements: MultiplierPlacements = { ...prev[player].multiplierPlacements };
+        if (newStack.length === 0) {
+          delete currentMultiplierPlacements[position];
+        } else {
+          currentMultiplierPlacements[position] = newStack;
+        }
+        return {
+          ...prev,
+          [player]: {
+            ...prev[player],
+            multiplierPlacements: currentMultiplierPlacements,
+          },
+        };
+      });
+      return peeled;
+    },
+    []
+  );
+
   const nextRound = useCallback(() => {
     clearTimers();
     setState((prev) => ({
@@ -463,6 +492,7 @@ export function useGameState() {
     swapPositions,
     placeMultiplier,
     removeMultiplier,
+    peelMultiplier,
     submitAnswer,
     nextRound,
     showMatchResult,

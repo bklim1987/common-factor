@@ -35,15 +35,18 @@ export function useTouchDrag(
   onPlace: (position: Position, num: PuzzleNumber | null) => void,
   onSwap: (from: Position, to: Position) => void,
   onPlaceMultiplier?: (position: Position, card: MultiplierCard) => void,
+  onPeelMultiplier?: (position: Position) => MultiplierCard | null,
 ) {
   const [drag, setDrag] = useState<TouchDragState | null>(null);
   const trackingRef = useRef<Tracking | null>(null);
   const placeRef = useRef(onPlace);
   const swapRef = useRef(onSwap);
   const placeMultiplierRef = useRef(onPlaceMultiplier);
+  const peelMultiplierRef = useRef(onPeelMultiplier);
   placeRef.current = onPlace;
   swapRef.current = onSwap;
   placeMultiplierRef.current = onPlaceMultiplier;
+  peelMultiplierRef.current = onPeelMultiplier;
 
   const toSvgCoords = useCallback((clientX: number, clientY: number) => {
     const container = svgContainerRef.current;
@@ -97,6 +100,27 @@ export function useTouchDrag(
     if (trackingRef.current) return;
     const touch = e.changedTouches[0];
     if (!touch) return;
+    trackingRef.current = {
+      touchId: touch.identifier,
+      number: card,
+      source: 'multiplier-pool',
+      startX: touch.clientX,
+      startY: touch.clientY,
+      active: false,
+    };
+  }, []);
+
+  const startTrackingPeelMultiplier = useCallback((
+    position: Position,
+    card: MultiplierCard,
+    e: React.TouchEvent,
+  ) => {
+    if (trackingRef.current) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    if (peelMultiplierRef.current) {
+      peelMultiplierRef.current(position);
+    }
     trackingRef.current = {
       touchId: touch.identifier,
       number: card,
@@ -169,5 +193,5 @@ export function useTouchDrag(
     };
   }, [getHoveredCircle]);
 
-  return { touchDrag: drag, startTracking, startTrackingMultiplier };
+  return { touchDrag: drag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier };
 }

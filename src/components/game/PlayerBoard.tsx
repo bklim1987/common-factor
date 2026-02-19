@@ -26,6 +26,7 @@ interface PlayerBoardProps {
   onSubmit: () => void;
   onPlaceMultiplier: (position: Position, card: MultiplierCard) => void;
   onRemoveMultiplier: (position: Position) => void;
+  onPeelMultiplier: (position: Position) => MultiplierCard | null;
 }
 
 export default function PlayerBoard({
@@ -46,16 +47,18 @@ export default function PlayerBoard({
   onSubmit,
   onPlaceMultiplier,
   onRemoveMultiplier,
+  onPeelMultiplier,
 }: PlayerBoardProps) {
   const [activePosition, setActivePosition] = useState<Position | null>(null);
   const [activeMultiplier, setActiveMultiplier] = useState<MultiplierCard | null>(null);
   const [dragOverPosition, setDragOverPosition] = useState<Position | null>(null);
   const svgContainerRef = useRef<HTMLDivElement>(null);
-  const { touchDrag, startTracking, startTrackingMultiplier } = useTouchDrag(
+  const { touchDrag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier } = useTouchDrag(
     svgContainerRef,
     onPlace,
     onSwap,
     onPlaceMultiplier,
+    onPeelMultiplier,
   );
   const allFilled = Object.keys(placements).length === 6;
   const effectiveDragOver = touchDrag?.overPosition ?? dragOverPosition;
@@ -138,7 +141,7 @@ export default function PlayerBoard({
       const multiplierStr = e.dataTransfer.getData('multiplier');
       const source = e.dataTransfer.getData('source');
 
-      if (multiplierStr && source === 'multiplier-pool') {
+      if (multiplierStr && (source === 'multiplier-pool' || source === 'circle-multiplier-peel')) {
         const card = Number(multiplierStr) as MultiplierCard;
         onPlaceMultiplier(position, card);
         return;
@@ -166,6 +169,16 @@ export default function PlayerBoard({
       e.dataTransfer.setData('sourcePosition', position);
     },
     []
+  );
+
+  const handlePeelMultiplierDragStart = useCallback(
+    (position: Position, card: MultiplierCard, e: React.DragEvent) => {
+      onPeelMultiplier(position);
+      e.dataTransfer.setData('multiplier', String(card));
+      e.dataTransfer.setData('source', 'circle-multiplier-peel');
+      e.dataTransfer.setData('sourcePosition', position);
+    },
+    [onPeelMultiplier]
   );
 
   const handleEmptySpaceDrop = useCallback(
@@ -232,6 +245,8 @@ export default function PlayerBoard({
             onDragStart={handleDragStartFromCircle}
             onTouchStartCircle={(pos, num, e) => !locked && startTracking(pos, num, e)}
             onRemoveMultiplier={!locked ? onRemoveMultiplier : undefined}
+            onPeelMultiplierDragStart={!locked && isAdvanced ? handlePeelMultiplierDragStart : undefined}
+            onPeelMultiplierTouchStart={!locked && isAdvanced ? (pos, card, e) => startTrackingPeelMultiplier(pos, card, e) : undefined}
           />
           <CycleButtonsOverlay
             placements={placements}
