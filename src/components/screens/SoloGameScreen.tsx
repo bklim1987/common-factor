@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { Send, RefreshCw } from 'lucide-react';
 import type { SoloGameState, Position, PuzzleNumber, Placements, MultiplierCard } from '../../types/game';
 import TriangleSVG from '../game/TriangleSVG';
@@ -32,17 +32,7 @@ export default function SoloGameScreen({
   const [activePosition, setActivePosition] = useState<Position | null>(null);
   const [activeMultiplier, setActiveMultiplier] = useState<MultiplierCard | null>(null);
   const [dragOverPosition, setDragOverPosition] = useState<Position | null>(null);
-  const [floatingMultiplier, setFloatingMultiplier] = useState<{ card: MultiplierCard; x: number; y: number } | null>(null);
   const svgContainerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!floatingMultiplier) return;
-    const onMove = (e: MouseEvent) => {
-      setFloatingMultiplier((prev) => prev ? { ...prev, x: e.clientX, y: e.clientY } : null);
-    };
-    window.addEventListener('mousemove', onMove);
-    return () => window.removeEventListener('mousemove', onMove);
-  }, [floatingMultiplier !== null]);
 
   const { touchDrag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier } = useTouchDrag(
     svgContainerRef,
@@ -65,16 +55,8 @@ export default function SoloGameScreen({
 
   const totalCompleted = roundResults.length;
 
-  const handleCircleClick = (position: Position, e?: React.MouseEvent) => {
+  const handleCircleClick = (position: Position) => {
     if (locked) return;
-
-    if (floatingMultiplier !== null) {
-      if (placements[position] != null) {
-        onPlaceMultiplier(position, floatingMultiplier.card);
-      }
-      setFloatingMultiplier(null);
-      return;
-    }
 
     if (activeMultiplier !== null) {
       if (placements[position] != null) {
@@ -95,17 +77,6 @@ export default function SoloGameScreen({
         onPlace(activePosition, null);
       }
       setActivePosition(null);
-      return;
-    }
-
-    const stack = multiplierPlacements[position];
-    if (isAdvanced && stack && stack.length > 0) {
-      const peeled = onPeelMultiplier(position);
-      if (peeled !== null) {
-        const clientX = e?.clientX ?? window.innerWidth / 2;
-        const clientY = e?.clientY ?? window.innerHeight / 2;
-        setFloatingMultiplier({ card: peeled, x: clientX, y: clientY });
-      }
       return;
     }
 
@@ -192,15 +163,9 @@ export default function SoloGameScreen({
   return (
     <div
       className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex flex-col overflow-auto"
-      style={{ cursor: floatingMultiplier ? 'none' : undefined }}
       onContextMenu={(e) => e.preventDefault()}
       onDragOver={(e) => !locked && e.preventDefault()}
       onDrop={(e) => !locked && handleEmptySpaceDrop(e)}
-      onClick={(e) => {
-        if (floatingMultiplier && e.target === e.currentTarget) {
-          setFloatingMultiplier(null);
-        }
-      }}
     >
       <div className="flex items-center justify-between py-3 px-4 bg-slate-800/80 border-b border-slate-700/50 shadow-sm">
         <div className="flex items-center gap-2">
@@ -368,28 +333,6 @@ export default function SoloGameScreen({
               {touchDrag.number}
             </div>
           )}
-        </div>
-      )}
-
-      {floatingMultiplier && (
-        <div
-          className="fixed pointer-events-none z-50"
-          style={{
-            left: floatingMultiplier.x,
-            top: floatingMultiplier.y,
-            transform: 'translate(-50%, -50%)',
-          }}
-        >
-          <div
-            className="w-12 h-12 flex items-center justify-center text-amber-100 font-bold text-base shadow-xl"
-            style={{
-              backgroundColor: '#92400e',
-              opacity: 0.9,
-              clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-            }}
-          >
-            ×{floatingMultiplier.card}
-          </div>
         </div>
       )}
     </div>

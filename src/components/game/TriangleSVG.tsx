@@ -26,7 +26,7 @@ interface TriangleSVGProps {
   dragOverPosition: Position | null;
   locked: boolean;
   accentColor: string;
-  onCircleClick: (position: Position, e?: React.MouseEvent) => void;
+  onCircleClick: (position: Position) => void;
   onDragOver: (position: Position, e: React.DragEvent) => void;
   onDrop: (position: Position, e: React.DragEvent) => void;
   onDragLeave: () => void;
@@ -131,7 +131,7 @@ export default function TriangleSVG({
         return (
           <g
             key={position}
-            onClick={(e) => !locked && onCircleClick(position, e)}
+            onClick={() => !locked && onCircleClick(position)}
             onDragOver={(e) => {
               if (!locked) {
                 e.preventDefault();

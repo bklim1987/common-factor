@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { Send, Lock } from 'lucide-react';
 import type { Puzzle, Placements, Position, PuzzleNumber, MultiplierPlacements, MultiplierCard } from '../../types/game';
 import TriangleSVG from './TriangleSVG';
@@ -52,18 +52,7 @@ export default function PlayerBoard({
   const [activePosition, setActivePosition] = useState<Position | null>(null);
   const [activeMultiplier, setActiveMultiplier] = useState<MultiplierCard | null>(null);
   const [dragOverPosition, setDragOverPosition] = useState<Position | null>(null);
-  const [floatingMultiplier, setFloatingMultiplier] = useState<{ card: MultiplierCard; x: number; y: number } | null>(null);
   const svgContainerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!floatingMultiplier) return;
-    const onMove = (e: MouseEvent) => {
-      setFloatingMultiplier((prev) => prev ? { ...prev, x: e.clientX, y: e.clientY } : null);
-    };
-    window.addEventListener('mousemove', onMove);
-    return () => window.removeEventListener('mousemove', onMove);
-  }, [floatingMultiplier !== null]);
-
   const { touchDrag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier } = useTouchDrag(
     svgContainerRef,
     onPlace,
@@ -76,16 +65,8 @@ export default function PlayerBoard({
   const activeTouchIsMultiplier = touchDrag?.source === 'multiplier-pool';
 
   const handleCircleClick = useCallback(
-    (position: Position, e?: React.MouseEvent) => {
+    (position: Position) => {
       if (locked) return;
-
-      if (floatingMultiplier !== null) {
-        if (placements[position] != null) {
-          onPlaceMultiplier(position, floatingMultiplier.card);
-        }
-        setFloatingMultiplier(null);
-        return;
-      }
 
       if (activeMultiplier !== null) {
         if (placements[position] != null) {
@@ -109,24 +90,13 @@ export default function PlayerBoard({
         return;
       }
 
-      const stack = multiplierPlacements[position];
-      if (isAdvanced && stack && stack.length > 0) {
-        const peeled = onPeelMultiplier(position);
-        if (peeled !== null) {
-          const clientX = e?.clientX ?? window.innerWidth / 2;
-          const clientY = e?.clientY ?? window.innerHeight / 2;
-          setFloatingMultiplier({ card: peeled, x: clientX, y: clientY });
-        }
-        return;
-      }
-
       if (placements[position] != null) {
         setActivePosition(position === activePosition ? null : position);
       } else {
         setActivePosition(position);
       }
     },
-    [activePosition, activeMultiplier, floatingMultiplier, placements, multiplierPlacements, locked, isAdvanced, onSwap, onPlace, onPlaceMultiplier, onPeelMultiplier]
+    [activePosition, activeMultiplier, placements, locked, onSwap, onPlace, onPlaceMultiplier]
   );
 
   const handleNumberClick = useCallback(
@@ -227,14 +197,8 @@ export default function PlayerBoard({
   return (
     <div
       className="flex flex-col h-full px-3 py-3"
-      style={{ cursor: floatingMultiplier ? 'none' : undefined }}
       onDragOver={(e) => !locked && e.preventDefault()}
       onDrop={(e) => !locked && handleEmptySpaceDrop(e)}
-      onClick={(e) => {
-        if (floatingMultiplier && e.target === e.currentTarget) {
-          setFloatingMultiplier(null);
-        }
-      }}
     >
       <div className="flex items-center justify-between mb-2">
         <h2 className="text-lg font-bold" style={{ color: accentColor }}>
@@ -370,28 +334,6 @@ export default function PlayerBoard({
               {touchDrag.number}
             </div>
           )}
-        </div>
-      )}
-
-      {floatingMultiplier && (
-        <div
-          className="fixed pointer-events-none z-50"
-          style={{
-            left: floatingMultiplier.x,
-            top: floatingMultiplier.y,
-            transform: 'translate(-50%, -50%)',
-          }}
-        >
-          <div
-            className="w-12 h-12 flex items-center justify-center text-amber-100 font-bold text-base shadow-xl"
-            style={{
-              backgroundColor: '#92400e',
-              opacity: 0.9,
-              clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-            }}
-          >
-            ×{floatingMultiplier.card}
-          </div>
         </div>
       )}
     </div>
