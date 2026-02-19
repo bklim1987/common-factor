@@ -188,8 +188,9 @@ export default function PlayerBoard({
         display: flex;
         align-items: center;
         justify-content: center;
-        background-color: #92400e;
-        color: #fef3c7;
+        background-color: ${accentColor}80;
+        border: 2px solid ${accentColor};
+        color: #ffffff;
         font-weight: bold;
         font-size: 14px;
         clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
@@ -339,9 +340,10 @@ export default function PlayerBoard({
         >
           {touchDrag.source === 'multiplier-pool' ? (
             <div
-              className="w-12 h-12 flex items-center justify-center text-amber-100 font-bold text-base shadow-xl"
+              className="w-12 h-12 flex items-center justify-center text-white font-bold text-base shadow-xl"
               style={{
-                backgroundColor: '#92400e',
+                backgroundColor: accentColor + '80',
+                border: `2px solid ${accentColor}`,
                 opacity: 0.9,
                 clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
               }}

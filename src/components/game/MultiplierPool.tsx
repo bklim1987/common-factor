@@ -64,13 +64,13 @@ export default function MultiplierPool({
               backgroundColor: placed
                 ? '#1e293b'
                 : isActive
-                  ? '#d97706'
-                  : '#92400e',
+                  ? accentColor
+                  : accentColor + '80',
               borderColor: placed
                 ? '#475569'
                 : isActive
-                  ? '#fbbf24'
-                  : '#d97706',
+                  ? accentColor
+                  : accentColor,
               color: placed ? '#475569' : '#fef3c7',
               opacity: placed ? 0.45 : 1,
               cursor: locked || placed ? 'default' : 'grab',
