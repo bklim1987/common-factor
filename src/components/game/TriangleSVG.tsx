@@ -177,7 +177,7 @@ export default function TriangleSVG({
                 cy={y}
                 r={CIRCLE_R}
                 fill="none"
-                stroke="#d97706"
+                stroke={accentColor}
                 strokeWidth="1.5"
                 strokeDasharray="4 3"
                 opacity="0.5"
@@ -203,7 +203,7 @@ export default function TriangleSVG({
                 x={x}
                 y={y + 18}
                 textAnchor="middle"
-                fill="#d97706"
+                fill={accentColor}
                 fontSize="9"
                 fontWeight="600"
                 className="pointer-events-none"
@@ -234,7 +234,7 @@ export default function TriangleSVG({
                 }}
                 style={{ cursor: 'pointer' }}
               >
-                <circle cx={x + CIRCLE_R - 8} cy={y - CIRCLE_R + 8} r={9} fill="#92400e" stroke="#d97706" strokeWidth="1.5" />
+                <circle cx={x + CIRCLE_R - 8} cy={y - CIRCLE_R + 8} r={9} fill={accentColor + '80'} stroke={accentColor} strokeWidth="1.5" />
                 <text
                   x={x + CIRCLE_R - 8}
                   y={y - CIRCLE_R + 12}
