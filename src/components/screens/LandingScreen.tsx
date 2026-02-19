@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Swords, Users, X, User, Dumbbell, HelpCircle } from 'lucide-react';
 import type { GameMode, Difficulty } from '../../types/game';
-import logoImage from '../../assets/image.png';
+import logoImage from '../../assets/Gemini_Generated_Image_7e1eds7e1eds7e1e-removebg-preview.png';
 
 interface LandingScreenProps {
   initialP1Name: string;
