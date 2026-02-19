@@ -61,11 +61,9 @@ export default function MultiplierPool({
             style={{
               borderRadius: '6px',
               transform: isActive ? 'scale(1.15)' : placed ? 'scale(0.9)' : 'scale(1)',
-              backgroundColor: placed
+              background: placed
                 ? '#1e293b'
-                : isActive
-                  ? accentColor
-                  : accentColor + '80',
+                : `linear-gradient(135deg, ${accentColor}40 0%, ${accentColor}80 50%, ${accentColor}60 100%)`,
               borderColor: placed
                 ? '#475569'
                 : isActive
@@ -75,6 +73,11 @@ export default function MultiplierPool({
               opacity: placed ? 0.45 : 1,
               cursor: locked || placed ? 'default' : 'grab',
               clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
+              boxShadow: placed
+                ? 'none'
+                : isActive
+                  ? `0 0 12px ${accentColor}80, 0 0 20px ${accentColor}40, inset 0 1px 2px ${accentColor}30`
+                  : `0 0 8px ${accentColor}60, 0 0 16px ${accentColor}30, inset 0 1px 2px ${accentColor}20`,
             }}
           >
             <span className="pointer-events-none">×{card}</span>

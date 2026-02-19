@@ -77,36 +77,113 @@ export default function TriangleSVG({
 
   return (
     <svg viewBox="-10 0 420 390" className="w-full max-w-[420px] mx-auto select-none">
-      <path d={trianglePath(topTri)} fill="none" stroke="#64748b" strokeWidth="2" />
-      <path d={trianglePath(blTri)} fill="none" stroke="#64748b" strokeWidth="2" />
-      <path d={trianglePath(brTri)} fill="none" stroke="#64748b" strokeWidth="2" />
-      <path d={trianglePath(centerTri)} fill="none" stroke="#64748b" strokeWidth="2" strokeDasharray="6 4" />
+      <defs>
+        <filter id="lineGlow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <filter id="circleGlow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <filter id="textGlow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <radialGradient id="circleGradient">
+          <stop offset="0%" stopColor="#0f172a" />
+          <stop offset="100%" stopColor="#1e293b" />
+        </radialGradient>
+        <radialGradient id="circleGradientDark">
+          <stop offset="0%" stopColor="#0c0a09" />
+          <stop offset="100%" stopColor="#1c1917" />
+        </radialGradient>
+      </defs>
+
+      <path d={trianglePath(topTri)} fill={accentColor} fillOpacity="0.05" stroke={accentColor} strokeWidth="8" strokeOpacity="0.2" filter="url(#lineGlow)" />
+      <path d={trianglePath(topTri)} fill="none" stroke={accentColor} strokeWidth="2" />
+
+      <path d={trianglePath(blTri)} fill={accentColor} fillOpacity="0.05" stroke={accentColor} strokeWidth="8" strokeOpacity="0.2" filter="url(#lineGlow)" />
+      <path d={trianglePath(blTri)} fill="none" stroke={accentColor} strokeWidth="2" />
+
+      <path d={trianglePath(brTri)} fill={accentColor} fillOpacity="0.05" stroke={accentColor} strokeWidth="8" strokeOpacity="0.2" filter="url(#lineGlow)" />
+      <path d={trianglePath(brTri)} fill="none" stroke={accentColor} strokeWidth="2" />
+
+      <path d={trianglePath(centerTri)} fill="none" stroke={accentColor} strokeWidth="6" strokeOpacity="0.15" strokeDasharray="6 4" filter="url(#lineGlow)" />
+      <path d={trianglePath(centerTri)} fill="none" stroke={accentColor} strokeWidth="2" strokeDasharray="6 4" strokeOpacity="0.6" />
 
       <text
         x={topCenter.x}
         y={topCenter.y + 7}
         textAnchor="middle"
-        fontSize="22"
+        fontSize="24"
+        fontWeight="700"
+        fill={accentColor}
+        opacity="0.5"
+        filter="url(#textGlow)"
+      >
+        {products.top}
+      </text>
+      <text
+        x={topCenter.x}
+        y={topCenter.y + 7}
+        textAnchor="middle"
+        fontSize="24"
         fontWeight="700"
         fill={accentColor}
       >
         {products.top}
       </text>
+
       <text
         x={blCenter.x}
         y={blCenter.y + 7}
         textAnchor="middle"
-        fontSize="22"
+        fontSize="24"
+        fontWeight="700"
+        fill={accentColor}
+        opacity="0.5"
+        filter="url(#textGlow)"
+      >
+        {products.bottomLeft}
+      </text>
+      <text
+        x={blCenter.x}
+        y={blCenter.y + 7}
+        textAnchor="middle"
+        fontSize="24"
         fontWeight="700"
         fill={accentColor}
       >
         {products.bottomLeft}
       </text>
+
       <text
         x={brCenter.x}
         y={brCenter.y + 7}
         textAnchor="middle"
-        fontSize="22"
+        fontSize="24"
+        fontWeight="700"
+        fill={accentColor}
+        opacity="0.5"
+        filter="url(#textGlow)"
+      >
+        {products.bottomRight}
+      </text>
+      <text
+        x={brCenter.x}
+        y={brCenter.y + 7}
+        textAnchor="middle"
+        fontSize="24"
         fontWeight="700"
         fill={accentColor}
       >
@@ -149,11 +226,31 @@ export default function TriangleSVG({
               fill="transparent"
               stroke="none"
             />
+            {(value != null || isActive || isDragOver) && (
+              <circle
+                cx={x}
+                cy={y}
+                r={CIRCLE_R + 6}
+                fill="none"
+                stroke={
+                  isMultiplierDragOver
+                    ? '#f59e0b'
+                    : isDragOver
+                      ? '#22c55e'
+                      : canReceiveMultiplier
+                        ? '#f59e0b'
+                        : accentColor
+                }
+                strokeWidth="2"
+                strokeOpacity="0.25"
+                filter="url(#circleGlow)"
+              />
+            )}
             <circle
               cx={x}
               cy={y}
               r={CIRCLE_R}
-              fill={hasMultiplier ? '#1c1917' : '#1e293b'}
+              fill={hasMultiplier ? 'url(#circleGradientDark)' : 'url(#circleGradient)'}
               stroke={
                 isMultiplierDragOver
                   ? '#f59e0b'
@@ -167,8 +264,9 @@ export default function TriangleSVG({
                           ? accentColor
                           : '#475569'
               }
-              strokeWidth={isDragOver || isActive || canReceiveMultiplier ? 4 : hasMultiplier ? 3 : 2.5}
+              strokeWidth={isDragOver || isActive || canReceiveMultiplier ? 5 : hasMultiplier ? 3 : 2.5}
               className="transition-all duration-150"
+              filter={value != null || isActive ? 'url(#circleGlow)' : 'none'}
             />
 
             {hasMultiplier && (

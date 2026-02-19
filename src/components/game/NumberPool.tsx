@@ -56,11 +56,14 @@ export default function NumberPool({
             onTouchStart={(e) => !locked && !used && onTouchStartNumber(num, e)}
             className="w-12 h-12 rounded-lg text-lg font-bold transition-all duration-200 border-2 flex items-center justify-center"
             style={{
-              backgroundColor: used ? '#e5e7eb' : accentColor,
+              background: used ? '#e5e7eb' : `linear-gradient(135deg, ${accentColor}90 0%, ${accentColor} 50%, ${accentColor}90 100%)`,
               borderColor: used ? '#d1d5db' : accentColor,
               color: used ? '#9ca3af' : '#ffffff',
               opacity: used ? 0.5 : 1,
               cursor: locked || used ? 'default' : 'grab',
+              boxShadow: used
+                ? 'none'
+                : `0 0 6px ${accentColor}60, 0 0 12px ${accentColor}30, inset 0 1px 2px ${accentColor}20`,
             }}
           >
             {num}
