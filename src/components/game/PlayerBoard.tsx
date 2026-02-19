@@ -1,12 +1,22 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useMemo } from 'react';
 import { Send, Lock } from 'lucide-react';
-import type { Puzzle, Placements, Position, PuzzleNumber, MultiplierPlacements, MultiplierCard } from '../../types/game';
+import type { Puzzle, Placements, Position, PuzzleNumber, MultiplierPlacements, MultiplierCard, Difficulty } from '../../types/game';
 import TriangleSVG from './TriangleSVG';
 import NumberPool from './NumberPool';
 import MultiplierPool from './MultiplierPool';
 import Timer, { CountdownBar } from './Timer';
 import CycleButtons from './CycleButtons';
 import { useTouchDrag } from '../../hooks/useTouchDrag';
+
+const BASIC_POOL: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
+const ADVANCED_POOL: PuzzleNumber[] = [1, 1, 5, 7, 11, 13];
+
+function countAvailableOnes(placements: Placements, difficulty: Difficulty): number {
+  const pool = difficulty === 'advanced' ? ADVANCED_POOL : BASIC_POOL;
+  const onesInPool = pool.filter(n => n === 1).length;
+  const placedOnes = Object.values(placements).filter(v => v === 1).length;
+  return onesInPool - placedOnes;
+}
 
 interface PlayerBoardProps {
   playerName: string;
@@ -53,12 +63,20 @@ export default function PlayerBoard({
   const [activeMultiplier, setActiveMultiplier] = useState<MultiplierCard | null>(null);
   const [dragOverPosition, setDragOverPosition] = useState<Position | null>(null);
   const svgContainerRef = useRef<HTMLDivElement>(null);
+  const difficulty: Difficulty = isAdvanced ? 'advanced' : 'basic';
+  const availableOnes = useMemo(() => countAvailableOnes(placements, difficulty), [placements, difficulty]);
+
+  const canAutoFillOneAt = useCallback((position: Position): boolean => {
+    return placements[position] == null && availableOnes > 0;
+  }, [placements, availableOnes]);
+
   const { touchDrag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier } = useTouchDrag(
     svgContainerRef,
     onPlace,
     onSwap,
     onPlaceMultiplier,
     onPeelMultiplier,
+    canAutoFillOneAt,
   );
   const allFilled = Object.keys(placements).length === 6;
   const effectiveDragOver = touchDrag?.overPosition ?? dragOverPosition;
@@ -70,6 +88,10 @@ export default function PlayerBoard({
 
       if (activeMultiplier !== null) {
         if (placements[position] != null) {
+          onPlaceMultiplier(position, activeMultiplier);
+          setActiveMultiplier(null);
+        } else if (canAutoFillOneAt(position)) {
+          onPlace(position, 1 as PuzzleNumber);
           onPlaceMultiplier(position, activeMultiplier);
           setActiveMultiplier(null);
         }
@@ -96,7 +118,7 @@ export default function PlayerBoard({
         setActivePosition(position);
       }
     },
-    [activePosition, activeMultiplier, placements, locked, onSwap, onPlace, onPlaceMultiplier]
+    [activePosition, activeMultiplier, placements, locked, onSwap, onPlace, onPlaceMultiplier, canAutoFillOneAt]
   );
 
   const handleNumberClick = useCallback(
@@ -143,6 +165,9 @@ export default function PlayerBoard({
 
       if (multiplierStr && (source === 'multiplier-pool' || source === 'circle-multiplier-peel')) {
         const card = Number(multiplierStr) as MultiplierCard;
+        if (canAutoFillOneAt(position)) {
+          onPlace(position, 1 as PuzzleNumber);
+        }
         onPlaceMultiplier(position, card);
         return;
       }
@@ -159,7 +184,7 @@ export default function PlayerBoard({
         }
       }
     },
-    [onPlace, onSwap, onPlaceMultiplier]
+    [onPlace, onSwap, onPlaceMultiplier, canAutoFillOneAt]
   );
 
   const handleDragStartFromCircle = useCallback(
@@ -261,6 +286,7 @@ export default function PlayerBoard({
             dragOverPosition={effectiveDragOver}
             locked={locked}
             accentColor={accentColor}
+            canAutoFillOneAt={isAdvanced ? canAutoFillOneAt : undefined}
             onCircleClick={handleCircleClick}
             onDragOver={handleDragOverCircle}
             onDrop={handleDropOnCircle}

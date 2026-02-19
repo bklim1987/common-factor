@@ -26,6 +26,7 @@ interface TriangleSVGProps {
   dragOverPosition: Position | null;
   locked: boolean;
   accentColor: string;
+  canAutoFillOneAt?: (position: Position) => boolean;
   onCircleClick: (position: Position) => void;
   onDragOver: (position: Position, e: React.DragEvent) => void;
   onDrop: (position: Position, e: React.DragEvent) => void;
@@ -46,6 +47,7 @@ export default function TriangleSVG({
   dragOverPosition,
   locked,
   accentColor,
+  canAutoFillOneAt,
   onCircleClick,
   onDragOver,
   onDrop,
@@ -202,7 +204,8 @@ export default function TriangleSVG({
           : null;
         const isActive = activePosition === position;
         const isDragOver = dragOverPosition === position;
-        const canReceiveMultiplier = activeMultiplier != null && value != null && multiplierArr.length < 2 && !locked;
+        const canAutoFill = value == null && canAutoFillOneAt?.(position);
+        const canReceiveMultiplier = activeMultiplier != null && (value != null || canAutoFill) && multiplierArr.length < 2 && !locked;
         const isMultiplierDragOver = isDragOver && activeMultiplier != null;
 
         return (

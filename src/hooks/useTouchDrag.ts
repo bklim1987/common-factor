@@ -36,6 +36,7 @@ export function useTouchDrag(
   onSwap: (from: Position, to: Position) => void,
   onPlaceMultiplier?: (position: Position, card: MultiplierCard) => void,
   onPeelMultiplier?: (position: Position) => MultiplierCard | null,
+  canAutoFillOneAt?: (position: Position) => boolean,
 ) {
   const [drag, setDrag] = useState<TouchDragState | null>(null);
   const trackingRef = useRef<Tracking | null>(null);
@@ -43,10 +44,12 @@ export function useTouchDrag(
   const swapRef = useRef(onSwap);
   const placeMultiplierRef = useRef(onPlaceMultiplier);
   const peelMultiplierRef = useRef(onPeelMultiplier);
+  const canAutoFillOneAtRef = useRef(canAutoFillOneAt);
   placeRef.current = onPlace;
   swapRef.current = onSwap;
   placeMultiplierRef.current = onPlaceMultiplier;
   peelMultiplierRef.current = onPeelMultiplier;
+  canAutoFillOneAtRef.current = canAutoFillOneAt;
 
   const toSvgCoords = useCallback((clientX: number, clientY: number) => {
     const container = svgContainerRef.current;
@@ -165,6 +168,9 @@ export function useTouchDrag(
           const target = getHoveredCircle(touch.clientX, touch.clientY);
           if (t.source === 'multiplier-pool') {
             if (target && placeMultiplierRef.current) {
+              if (canAutoFillOneAtRef.current?.(target)) {
+                placeRef.current(target, 1 as PuzzleNumber);
+              }
               placeMultiplierRef.current(target, t.number as MultiplierCard);
             }
           } else if (target) {
