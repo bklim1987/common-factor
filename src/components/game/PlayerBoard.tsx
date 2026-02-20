@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useMemo } from 'react';
-import { Send, Lock } from 'lucide-react';
-import type { Puzzle, Placements, Position, PuzzleNumber, MultiplierPlacements, MultiplierCard, Difficulty } from '../../types/game';
+import { Send, Lock, X } from 'lucide-react';
+import type { Puzzle, Placements, Position, PuzzleNumber, MultiplierPlacements, MultiplierCard, Difficulty, FloatingMarker } from '../../types/game';
 import TriangleSVG from './TriangleSVG';
 import NumberPool from './NumberPool';
 import MultiplierPool from './MultiplierPool';
@@ -62,6 +62,8 @@ export default function PlayerBoard({
   const [activePosition, setActivePosition] = useState<Position | null>(null);
   const [activeMultiplier, setActiveMultiplier] = useState<MultiplierCard | null>(null);
   const [dragOverPosition, setDragOverPosition] = useState<Position | null>(null);
+  const [floatingMarkers, setFloatingMarkers] = useState<FloatingMarker[]>([]);
+  const [draggingMarkerId, setDraggingMarkerId] = useState<string | null>(null);
   const svgContainerRef = useRef<HTMLDivElement>(null);
   const difficulty: Difficulty = isAdvanced ? 'advanced' : 'basic';
   const availableOnes = useMemo(() => countAvailableOnes(placements, difficulty), [placements, difficulty]);
@@ -163,8 +165,12 @@ export default function PlayerBoard({
       const multiplierStr = e.dataTransfer.getData('multiplier');
       const source = e.dataTransfer.getData('source');
 
-      if (multiplierStr && (source === 'multiplier-pool' || source === 'circle-multiplier-peel')) {
+      if (multiplierStr && (source === 'multiplier-pool' || source === 'circle-multiplier-peel' || source === 'floating-marker')) {
         const card = Number(multiplierStr) as MultiplierCard;
+        if (source === 'floating-marker') {
+          const markerId = e.dataTransfer.getData('markerId');
+          setFloatingMarkers(prev => prev.filter(m => m.id !== markerId));
+        }
         if (canAutoFillOneAt(position)) {
           onPlace(position, 1 as PuzzleNumber);
         }
@@ -243,10 +249,107 @@ export default function PlayerBoard({
 
       if (source === 'circle' && sourcePos) {
         onPlace(sourcePos as Position, null);
+        return;
+      }
+
+      if (source === 'floating-marker') {
+        const markerId = e.dataTransfer.getData('markerId');
+        setFloatingMarkers(prev => prev.filter(m => m.id !== markerId));
+        return;
       }
     },
     [onPlace]
   );
+
+  const handleBoardDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const source = e.dataTransfer.getData('source');
+      const multiplierStr = e.dataTransfer.getData('multiplier');
+
+      if (multiplierStr && (source === 'multiplier-pool' || source === 'circle-multiplier-peel')) {
+        const card = Number(multiplierStr) as MultiplierCard;
+        const rect = svgContainerRef.current?.getBoundingClientRect();
+        if (rect) {
+          const x = ((e.clientX - rect.left) / rect.width) * 100;
+          const y = ((e.clientY - rect.top) / rect.height) * 100;
+          const newMarker: FloatingMarker = {
+            id: `marker-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+            card,
+            x: Math.max(5, Math.min(95, x)),
+            y: Math.max(5, Math.min(95, y)),
+          };
+          setFloatingMarkers(prev => [...prev, newMarker]);
+        }
+        return;
+      }
+
+      if (source === 'floating-marker') {
+        const markerId = e.dataTransfer.getData('markerId');
+        const rect = svgContainerRef.current?.getBoundingClientRect();
+        if (rect) {
+          const x = ((e.clientX - rect.left) / rect.width) * 100;
+          const y = ((e.clientY - rect.top) / rect.height) * 100;
+          setFloatingMarkers(prev => prev.map(m =>
+            m.id === markerId
+              ? { ...m, x: Math.max(5, Math.min(95, x)), y: Math.max(5, Math.min(95, y)) }
+              : m
+          ));
+        }
+        return;
+      }
+
+      if (source === 'circle') {
+        const sourcePosition = e.dataTransfer.getData('sourcePosition');
+        if (sourcePosition) {
+          onPlace(sourcePosition as Position, null);
+        }
+      }
+    },
+    [onPlace]
+  );
+
+  const handleMarkerDragStart = useCallback(
+    (marker: FloatingMarker, e: React.DragEvent) => {
+      e.dataTransfer.setData('multiplier', String(marker.card));
+      e.dataTransfer.setData('source', 'floating-marker');
+      e.dataTransfer.setData('markerId', marker.id);
+      setDraggingMarkerId(marker.id);
+
+      const ghost = document.createElement('div');
+      ghost.style.cssText = `
+        position: fixed;
+        top: -1000px;
+        left: -1000px;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: ${accentColor}80;
+        border: 2px solid ${accentColor};
+        color: #ffffff;
+        font-weight: bold;
+        font-size: 12px;
+        clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+        opacity: 0.9;
+      `;
+      ghost.textContent = `×${marker.card}`;
+      document.body.appendChild(ghost);
+      e.dataTransfer.setDragImage(ghost, 18, 18);
+      requestAnimationFrame(() => document.body.removeChild(ghost));
+    },
+    [accentColor]
+  );
+
+  const handleMarkerDragEnd = useCallback(() => {
+    setDraggingMarkerId(null);
+  }, []);
+
+  const handleRemoveMarker = useCallback((markerId: string) => {
+    setFloatingMarkers(prev => prev.filter(m => m.id !== markerId));
+  }, []);
 
   return (
     <div
@@ -282,7 +385,12 @@ export default function PlayerBoard({
       )}
 
       <div className="flex-1 flex flex-col items-center justify-end pb-4 gap-3">
-        <div ref={svgContainerRef} className="w-full max-w-[420px] relative touch-none">
+        <div
+          ref={svgContainerRef}
+          className="w-full max-w-[420px] relative touch-none"
+          onDragOver={(e) => !locked && isAdvanced && e.preventDefault()}
+          onDrop={(e) => !locked && isAdvanced && handleBoardDrop(e)}
+        >
           <TriangleSVG
             products={puzzle.products}
             placements={placements}
@@ -311,6 +419,47 @@ export default function PlayerBoard({
             onPlace={onPlace}
             onRemoveMultiplier={onRemoveMultiplier}
           />
+          {isAdvanced && floatingMarkers.map((marker) => (
+            <div
+              key={marker.id}
+              draggable={!locked}
+              onDragStart={(e) => !locked && handleMarkerDragStart(marker, e)}
+              onDragEnd={handleMarkerDragEnd}
+              className="absolute pointer-events-auto group"
+              style={{
+                left: `${marker.x}%`,
+                top: `${marker.y}%`,
+                transform: 'translate(-50%, -50%)',
+                opacity: draggingMarkerId === marker.id ? 0.3 : 1,
+                cursor: locked ? 'default' : 'grab',
+                zIndex: 20,
+              }}
+            >
+              <div
+                className="w-9 h-9 flex items-center justify-center font-bold text-sm transition-all duration-150"
+                style={{
+                  background: `linear-gradient(135deg, ${accentColor}50 0%, ${accentColor}90 50%, ${accentColor}70 100%)`,
+                  border: `2px solid ${accentColor}`,
+                  color: '#fef3c7',
+                  clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
+                  boxShadow: `0 0 8px ${accentColor}60, 0 0 16px ${accentColor}30`,
+                }}
+              >
+                x{marker.card}
+              </div>
+              {!locked && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRemoveMarker(marker.id);
+                  }}
+                  className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-slate-700/90 border border-slate-500 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                >
+                  <X size={10} className="text-slate-300" />
+                </button>
+              )}
+            </div>
+          ))}
         </div>
 
         <div
@@ -336,6 +485,7 @@ export default function PlayerBoard({
           <div className="w-full max-w-[420px]">
             <MultiplierPool
               multiplierPlacements={multiplierPlacements}
+              floatingMarkers={floatingMarkers}
               locked={locked}
               accentColor={accentColor}
               activeMultiplier={activeMultiplier}

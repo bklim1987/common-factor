@@ -1,8 +1,9 @@
-import type { MultiplierCard, MultiplierPlacements, Position } from '../../types/game';
+import type { MultiplierCard, MultiplierPlacements, Position, FloatingMarker } from '../../types/game';
 import { MULTIPLIER_CARDS } from '../../types/game';
 
 interface MultiplierPoolProps {
   multiplierPlacements: MultiplierPlacements;
+  floatingMarkers?: FloatingMarker[];
   locked: boolean;
   accentColor: string;
   activeMultiplier: MultiplierCard | null;
@@ -11,9 +12,12 @@ interface MultiplierPoolProps {
   onTouchStart: (card: MultiplierCard, e: React.TouchEvent) => void;
 }
 
-function isCardPlaced(card: MultiplierCard, multiplierPlacements: MultiplierPlacements): boolean {
+function isCardPlaced(card: MultiplierCard, multiplierPlacements: MultiplierPlacements, floatingMarkers: FloatingMarker[] = []): boolean {
   for (const cards of Object.values(multiplierPlacements)) {
     if (cards && cards.includes(card)) return true;
+  }
+  for (const marker of floatingMarkers) {
+    if (marker.card === card) return true;
   }
   return false;
 }
@@ -27,6 +31,7 @@ function getPlacedPosition(card: MultiplierCard, multiplierPlacements: Multiplie
 
 export default function MultiplierPool({
   multiplierPlacements,
+  floatingMarkers = [],
   locked,
   accentColor,
   activeMultiplier,
@@ -38,8 +43,9 @@ export default function MultiplierPool({
     <div className="flex gap-3 justify-center items-center">
       <span className="text-slate-400 text-xs font-medium uppercase tracking-wide">Multipliers</span>
       {MULTIPLIER_CARDS.map((card) => {
-        const placed = isCardPlaced(card, multiplierPlacements);
+        const placed = isCardPlaced(card, multiplierPlacements, floatingMarkers);
         const placedAt = getPlacedPosition(card, multiplierPlacements);
+        const isFloating = floatingMarkers.some(m => m.card === card);
         const isActive = activeMultiplier === card;
 
         return (
@@ -56,7 +62,7 @@ export default function MultiplierPool({
             }}
             onClick={() => !locked && !placed && onMultiplierClick(card)}
             onTouchStart={(e) => !locked && !placed && onTouchStart(card, e)}
-            title={placed ? `×${card} placed at ${placedAt}` : `Apply ×${card} multiplier`}
+            title={placed ? (isFloating ? `×${card} as marker` : `×${card} placed at ${placedAt}`) : `Apply ×${card} multiplier`}
             className="relative w-12 h-12 flex items-center justify-center font-bold text-base transition-all duration-200 border-2 select-none"
             style={{
               borderRadius: '6px',
