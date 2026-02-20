@@ -10,7 +10,7 @@ const SVG_CIRCLES: { position: Position; x: number; y: number }[] = [
   { position: 'bottomRight', x: 370, y: 340 },
 ];
 
-const HIT_RADIUS = 48;
+const HIT_RADIUS = 70;
 const DRAG_THRESHOLD = 8;
 const TAP_TIMEOUT = 200;
 
