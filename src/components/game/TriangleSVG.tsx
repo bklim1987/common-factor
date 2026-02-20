@@ -26,6 +26,7 @@ interface TriangleSVGProps {
   dragOverPosition: Position | null;
   locked: boolean;
   accentColor: string;
+  isAdvanced?: boolean;
   canAutoFillOneAt?: (position: Position) => boolean;
   onCircleClick: (position: Position) => void;
   onDragOver: (position: Position, e: React.DragEvent) => void;
@@ -47,6 +48,7 @@ export default function TriangleSVG({
   dragOverPosition,
   locked,
   accentColor,
+  isAdvanced = false,
   canAutoFillOneAt,
   onCircleClick,
   onDragOver,
@@ -205,8 +207,7 @@ export default function TriangleSVG({
         const isActive = activePosition === position;
         const isDragOver = dragOverPosition === position;
         const canAutoFill = value == null && canAutoFillOneAt?.(position);
-        const canReceiveMultiplier = activeMultiplier != null && (value != null || canAutoFill) && multiplierArr.length < 2 && !locked;
-        const isMultiplierDragOver = isDragOver && activeMultiplier != null;
+        const canReceiveMultiplier = activeMultiplier != null && (value != null || canAutoFill || isAdvanced) && multiplierArr.length < 2 && !locked;
 
         return (
           <g
@@ -310,7 +311,21 @@ export default function TriangleSVG({
               </text>
             )}
 
-            {value == null && (
+            {hasMultiplier && value == null && (
+              <text
+                x={x}
+                y={y + 8}
+                textAnchor="middle"
+                fill="#fef3c7"
+                fontSize="16"
+                fontWeight="700"
+                className="pointer-events-none"
+              >
+                {multLabel}
+              </text>
+            )}
+
+            {value == null && !hasMultiplier && (
               <text
                 x={x}
                 y={y + 5}

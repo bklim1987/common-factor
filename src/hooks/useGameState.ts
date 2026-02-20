@@ -372,7 +372,6 @@ export function useGameState() {
       setState((prev) => {
         if (prev[player].submitted) return prev;
         if (prev.opponentDeadline !== null && Date.now() > prev.opponentDeadline) return prev;
-        if (prev[player].placements[position] == null) return prev;
         if (isCardUsed(card, prev[player].multiplierPlacements)) return prev;
 
         const currentMultiplierPlacements: MultiplierPlacements = { ...prev[player].multiplierPlacements };

@@ -75,7 +75,7 @@ export default function SoloGameScreen({
     if (locked) return;
 
     if (activeMultiplier !== null) {
-      if (placements[position] != null) {
+      if (placements[position] != null || isAdvanced) {
         onPlaceMultiplier(position, activeMultiplier);
         setActiveMultiplier(null);
       } else if (canAutoFillOneAt(position)) {
@@ -141,9 +141,6 @@ export default function SoloGameScreen({
 
     if (multiplierStr && (source === 'multiplier-pool' || source === 'circle-multiplier-peel')) {
       const card = Number(multiplierStr) as MultiplierCard;
-      if (canAutoFillOneAt(position)) {
-        onPlace(position, 1 as PuzzleNumber);
-      }
       onPlaceMultiplier(position, card);
       return;
     }
@@ -255,6 +252,7 @@ export default function SoloGameScreen({
             dragOverPosition={effectiveDragOver}
             locked={locked}
             accentColor={accentColor}
+            isAdvanced={isAdvanced}
             canAutoFillOneAt={isAdvanced ? canAutoFillOneAt : undefined}
             onCircleClick={handleCircleClick}
             onDragOver={handleDragOverCircle}

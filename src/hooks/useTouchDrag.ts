@@ -168,9 +168,6 @@ export function useTouchDrag(
           const target = getHoveredCircle(touch.clientX, touch.clientY);
           if (t.source === 'multiplier-pool') {
             if (target && placeMultiplierRef.current) {
-              if (canAutoFillOneAtRef.current?.(target)) {
-                placeRef.current(target, 1 as PuzzleNumber);
-              }
               placeMultiplierRef.current(target, t.number as MultiplierCard);
             }
           } else if (target) {

@@ -184,7 +184,6 @@ export function useSoloGameState() {
     (position: Position, card: MultiplierCard) => {
       setState((prev) => {
         if (prev.phase !== 'playing' && prev.phase !== 'wrong') return prev;
-        if (prev.placements[position] == null) return prev;
         if (isCardUsed(card, prev.multiplierPlacements)) return prev;
 
         const currentMultiplierPlacements: MultiplierPlacements = { ...prev.multiplierPlacements };
