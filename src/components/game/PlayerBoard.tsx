@@ -162,15 +162,24 @@ export default function PlayerBoard({
 
       const multiplierStr = e.dataTransfer.getData('multiplier');
       const source = e.dataTransfer.getData('source');
+      const sourcePos = e.dataTransfer.getData('sourcePosition');
 
-      if (multiplierStr && (source === 'multiplier-pool' || source === 'circle-multiplier-peel')) {
+      if (multiplierStr && source === 'multiplier-pool') {
         const card = Number(multiplierStr) as MultiplierCard;
         onPlaceMultiplier(position, card);
         return;
       }
 
+      if (multiplierStr && source === 'circle-multiplier-peel' && sourcePos) {
+        const card = Number(multiplierStr) as MultiplierCard;
+        if (sourcePos !== position) {
+          onPeelMultiplier(sourcePos as Position);
+          onPlaceMultiplier(position, card);
+        }
+        return;
+      }
+
       const numStr = e.dataTransfer.getData('number');
-      const sourcePos = e.dataTransfer.getData('sourcePosition');
 
       if (numStr) {
         const num = Number(numStr) as PuzzleNumber;
@@ -201,7 +210,6 @@ export default function PlayerBoard({
 
   const handlePeelMultiplierDragStart = useCallback(
     (position: Position, card: MultiplierCard, e: React.DragEvent) => {
-      onPeelMultiplier(position);
       e.dataTransfer.setData('multiplier', String(card));
       e.dataTransfer.setData('source', 'circle-multiplier-peel');
       e.dataTransfer.setData('sourcePosition', position);
@@ -229,7 +237,7 @@ export default function PlayerBoard({
       e.dataTransfer.setDragImage(ghost, 24, 24);
       requestAnimationFrame(() => document.body.removeChild(ghost));
     },
-    [onPeelMultiplier]
+    [accentColor]
   );
 
   const handleEmptySpaceDrop = useCallback(

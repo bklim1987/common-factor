@@ -15,7 +15,7 @@ const DRAG_THRESHOLD = 8;
 
 export interface TouchDragState {
   number: PuzzleNumber | MultiplierCard;
-  source: 'pool' | 'multiplier-pool' | Position;
+  source: 'pool' | 'multiplier-pool' | 'circle-multiplier' | Position;
   x: number;
   y: number;
   overPosition: Position | null;
@@ -24,7 +24,8 @@ export interface TouchDragState {
 interface Tracking {
   touchId: number;
   number: PuzzleNumber | MultiplierCard;
-  source: 'pool' | 'multiplier-pool' | Position;
+  source: 'pool' | 'multiplier-pool' | 'circle-multiplier' | Position;
+  sourcePosition?: Position;
   startX: number;
   startY: number;
   active: boolean;
@@ -121,13 +122,11 @@ export function useTouchDrag(
     if (trackingRef.current) return;
     const touch = e.changedTouches[0];
     if (!touch) return;
-    if (peelMultiplierRef.current) {
-      peelMultiplierRef.current(position);
-    }
     trackingRef.current = {
       touchId: touch.identifier,
       number: card,
-      source: 'multiplier-pool',
+      source: 'circle-multiplier',
+      sourcePosition: position,
       startX: touch.clientX,
       startY: touch.clientY,
       active: false,
@@ -170,13 +169,18 @@ export function useTouchDrag(
             if (target && placeMultiplierRef.current) {
               placeMultiplierRef.current(target, t.number as MultiplierCard);
             }
+          } else if (t.source === 'circle-multiplier') {
+            if (target && target !== t.sourcePosition && placeMultiplierRef.current && peelMultiplierRef.current) {
+              peelMultiplierRef.current(t.sourcePosition!);
+              placeMultiplierRef.current(target, t.number as MultiplierCard);
+            }
           } else if (target) {
             if (t.source === 'pool') {
               placeRef.current(target, t.number as PuzzleNumber);
             } else if (target !== t.source) {
               swapRef.current(t.source as Position, target);
             }
-          } else if (t.source !== 'pool' && t.source !== 'multiplier-pool') {
+          } else if (t.source !== 'pool') {
             placeRef.current(t.source as Position, null);
           }
         }
