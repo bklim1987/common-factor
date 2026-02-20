@@ -310,7 +310,8 @@ export function useGameState() {
             }
           }
 
-          if (currentPlacements[position] !== num) {
+          const hasExistingMultiplier = currentMultiplierPlacements[position] != null;
+          if (currentPlacements[position] !== num && currentPlacements[position] != null && !hasExistingMultiplier) {
             delete currentMultiplierPlacements[position];
           }
           currentPlacements[position] = num;
