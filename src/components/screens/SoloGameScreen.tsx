@@ -78,10 +78,12 @@ export default function SoloGameScreen({
 
     if (activeMultiplier !== null) {
       if (placements[position] != null) {
+        setFloatingMarkers(prev => prev.filter(m => m.card !== activeMultiplier));
         onPlaceMultiplier(position, activeMultiplier);
         setActiveMultiplier(null);
       } else if (canAutoFillOneAt(position)) {
         onPlace(position, 1 as PuzzleNumber);
+        setFloatingMarkers(prev => prev.filter(m => m.card !== activeMultiplier));
         onPlaceMultiplier(position, activeMultiplier);
         setActiveMultiplier(null);
       }
@@ -146,6 +148,8 @@ export default function SoloGameScreen({
       if (source === 'floating-marker') {
         const markerId = e.dataTransfer.getData('markerId');
         setFloatingMarkers(prev => prev.filter(m => m.id !== markerId));
+      } else {
+        setFloatingMarkers(prev => prev.filter(m => m.card !== card));
       }
       if (canAutoFillOneAt(position)) {
         onPlace(position, 1 as PuzzleNumber);
