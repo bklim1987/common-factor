@@ -13,6 +13,7 @@ const SVG_CIRCLES: { position: Position; x: number; y: number }[] = [
 const HIT_RADIUS = 70;
 const DRAG_THRESHOLD = 8;
 const TAP_TIMEOUT = 200;
+const DRAG_VISUAL_OFFSET_Y = 36;
 
 export interface TouchDragState {
   number: PuzzleNumber | MultiplierCard;
@@ -75,7 +76,7 @@ export function useTouchDrag(
   numberClickRef.current = onNumberClick;
   multiplierClickRef.current = onMultiplierClick;
 
-  const toSvgCoords = useCallback((clientX: number, clientY: number) => {
+  const toSvgCoords = useCallback((clientX: number, clientY: number, offsetY = 0) => {
     const container = svgContainerRef.current;
     if (!container) return null;
     const svg = container.querySelector('svg');
@@ -83,12 +84,12 @@ export function useTouchDrag(
     const rect = svg.getBoundingClientRect();
     return {
       x: (clientX - rect.left) / rect.width * 420 - 10,
-      y: (clientY - rect.top) / rect.height * 390,
+      y: ((clientY - offsetY) - rect.top) / rect.height * 390,
     };
   }, [svgContainerRef]);
 
   const getHoveredCircle = useCallback((clientX: number, clientY: number): Position | null => {
-    const pt = toSvgCoords(clientX, clientY);
+    const pt = toSvgCoords(clientX, clientY, DRAG_VISUAL_OFFSET_Y);
     if (!pt) return null;
     let best: Position | null = null;
     let bestDist = Infinity;
