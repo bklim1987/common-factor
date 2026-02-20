@@ -72,6 +72,10 @@ export default function PlayerBoard({
     return placements[position] == null && availableOnes > 0;
   }, [placements, availableOnes]);
 
+  const handleMultiplierPlacedFromPool = useCallback((card: MultiplierCard) => {
+    setFloatingMarkers(prev => prev.filter(m => m.card !== card));
+  }, []);
+
   const { touchDrag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier } = useTouchDrag(
     svgContainerRef,
     onPlace,
@@ -79,6 +83,7 @@ export default function PlayerBoard({
     onPlaceMultiplier,
     onPeelMultiplier,
     canAutoFillOneAt,
+    handleMultiplierPlacedFromPool,
   );
   const allFilled = Object.keys(placements).length === 6;
   const effectiveDragOver = touchDrag?.overPosition ?? dragOverPosition;

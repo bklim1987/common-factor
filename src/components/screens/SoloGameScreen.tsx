@@ -51,6 +51,10 @@ export default function SoloGameScreen({
     return placements[position] == null && availableOnes > 0;
   }, [placements, availableOnes]);
 
+  const handleMultiplierPlacedFromPool = useCallback((card: MultiplierCard) => {
+    setFloatingMarkers(prev => prev.filter(m => m.card !== card));
+  }, []);
+
   const { touchDrag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier } = useTouchDrag(
     svgContainerRef,
     onPlace,
@@ -58,6 +62,7 @@ export default function SoloGameScreen({
     onPlaceMultiplier,
     onPeelMultiplier,
     canAutoFillOneAt,
+    handleMultiplierPlacedFromPool,
   );
 
   if (!puzzle) return null;
