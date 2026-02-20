@@ -59,7 +59,7 @@ export default function PlayerBoard({
   onRemoveMultiplier,
   onPeelMultiplier,
 }: PlayerBoardProps) {
-  const [activePosition, setActivePosition] = useState<Position | null>(null);
+  const [activeNumber, setActiveNumber] = useState<PuzzleNumber | null>(null);
   const [activeMultiplier, setActiveMultiplier] = useState<MultiplierCard | null>(null);
   const [dragOverPosition, setDragOverPosition] = useState<Position | null>(null);
   const svgContainerRef = useRef<HTMLDivElement>(null);
@@ -86,27 +86,17 @@ export default function PlayerBoard({
         return;
       }
 
-      if (activePosition && activePosition !== position) {
-        const activeValue = placements[activePosition];
-        const clickedValue = placements[position];
-
-        if (activeValue != null && clickedValue != null) {
-          onSwap(activePosition, position);
-        } else if (activeValue != null) {
-          onPlace(position, activeValue);
-          onPlace(activePosition, null);
-        }
-        setActivePosition(null);
+      if (activeNumber !== null) {
+        onPlace(position, activeNumber);
+        setActiveNumber(null);
         return;
       }
 
       if (placements[position] != null) {
-        setActivePosition(position === activePosition ? null : position);
-      } else {
-        setActivePosition(position);
+        onPlace(position, null);
       }
     },
-    [activePosition, activeMultiplier, placements, locked, onSwap, onPlace, onPlaceMultiplier, canAutoFillOneAt]
+    [activeNumber, activeMultiplier, placements, locked, isAdvanced, onPlace, onPlaceMultiplier, canAutoFillOneAt]
   );
 
   const handleNumberClick = useCallback(
@@ -115,22 +105,18 @@ export default function PlayerBoard({
 
       if (activeMultiplier !== null) {
         setActiveMultiplier(null);
-        return;
       }
 
-      if (activePosition) {
-        onPlace(activePosition, num);
-        setActivePosition(null);
-      }
+      setActiveNumber(activeNumber === num ? null : num);
     },
-    [activePosition, activeMultiplier, locked, onPlace]
+    [activeNumber, activeMultiplier, locked]
   );
 
   const handleMultiplierClick = useCallback(
     (card: MultiplierCard) => {
       if (locked) return;
       setActiveMultiplier(activeMultiplier === card ? null : card);
-      setActivePosition(null);
+      setActiveNumber(null);
     },
     [locked, activeMultiplier]
   );
@@ -299,7 +285,7 @@ export default function PlayerBoard({
             products={puzzle.products}
             placements={placements}
             multiplierPlacements={multiplierPlacements}
-            activePosition={activePosition}
+            activeNumber={activeNumber}
             activeMultiplier={activeTouchIsMultiplier ? (touchDrag?.number as MultiplierCard) : activeMultiplier}
             dragOverPosition={effectiveDragOver}
             locked={locked}
@@ -340,6 +326,7 @@ export default function PlayerBoard({
             locked={locked}
             accentColor={accentColor}
             difficulty={isAdvanced ? 'advanced' : 'basic'}
+            activeNumber={activeNumber}
             onDragStart={() => {}}
             onNumberClick={handleNumberClick}
             onTouchStartNumber={(num, e) => !locked && startTracking('pool', num, e)}

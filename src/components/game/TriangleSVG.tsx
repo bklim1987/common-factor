@@ -21,7 +21,7 @@ interface TriangleSVGProps {
   products: TriangleProducts;
   placements: Placements;
   multiplierPlacements?: MultiplierPlacements;
-  activePosition: Position | null;
+  activeNumber?: PuzzleNumber | null;
   activeMultiplier?: MultiplierCard | null;
   dragOverPosition: Position | null;
   locked: boolean;
@@ -44,7 +44,7 @@ export default function TriangleSVG({
   products,
   placements,
   multiplierPlacements = {},
-  activePosition,
+  activeNumber = null,
   activeMultiplier = null,
   dragOverPosition,
   locked,
@@ -206,7 +206,7 @@ export default function TriangleSVG({
         const multLabel = hasMultiplier
           ? multiplierArr.map((c) => `×${c}`).join('')
           : null;
-        const isActive = activePosition === position;
+        const isTargetForNumber = activeNumber != null && !locked;
         const isDragOver = dragOverPosition === position;
         const canAutoFill = value == null && canAutoFillOneAt?.(position);
         const canReceiveMultiplier = activeMultiplier != null && (value != null || canAutoFill || isAdvanced) && multiplierArr.length < 2 && !locked;
@@ -237,7 +237,7 @@ export default function TriangleSVG({
               fill="transparent"
               stroke="none"
             />
-            {(value != null || isActive || isDragOver || canReceiveMultiplier) && (
+            {(value != null || isTargetForNumber || isDragOver || canReceiveMultiplier) && (
               <circle
                 cx={x}
                 cy={y}
@@ -265,15 +265,15 @@ export default function TriangleSVG({
                   ? '#22c55e'
                   : canReceiveMultiplier
                     ? accentColor
-                    : isActive
+                    : isTargetForNumber
                       ? accentColor
                       : value != null
                         ? accentColor
                         : '#475569'
               }
-              strokeWidth={isDragOver || isActive || canReceiveMultiplier ? 5 : hasMultiplier ? 3 : 2.5}
+              strokeWidth={isDragOver || isTargetForNumber || canReceiveMultiplier ? 5 : hasMultiplier ? 3 : 2.5}
               className="transition-all duration-150"
-              filter={value != null || isActive ? 'url(#circleGlow)' : 'none'}
+              filter={value != null || isTargetForNumber ? 'url(#circleGlow)' : 'none'}
             />
 
             {hasMultiplier && (

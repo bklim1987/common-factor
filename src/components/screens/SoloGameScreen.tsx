@@ -39,7 +39,7 @@ export default function SoloGameScreen({
 }: SoloGameScreenProps) {
   const { puzzle, placements, multiplierPlacements, currentRound, roundStartTime, phase, roundResults, difficulty } = state;
 
-  const [activePosition, setActivePosition] = useState<Position | null>(null);
+  const [activeNumber, setActiveNumber] = useState<PuzzleNumber | null>(null);
   const [activeMultiplier, setActiveMultiplier] = useState<MultiplierCard | null>(null);
   const [dragOverPosition, setDragOverPosition] = useState<Position | null>(null);
   const svgContainerRef = useRef<HTMLDivElement>(null);
@@ -70,45 +70,31 @@ export default function SoloGameScreen({
       return;
     }
 
-    if (activePosition && activePosition !== position) {
-      const activeValue = placements[activePosition];
-      const clickedValue = placements[position];
-
-      if (activeValue != null && clickedValue != null) {
-        onSwap(activePosition, position);
-      } else if (activeValue != null) {
-        onPlace(position, activeValue);
-        onPlace(activePosition, null);
-      }
-      setActivePosition(null);
+    if (activeNumber !== null) {
+      onPlace(position, activeNumber);
+      setActiveNumber(null);
       return;
     }
 
     if (placements[position] != null) {
-      setActivePosition(position === activePosition ? null : position);
-    } else {
-      setActivePosition(position);
+      onPlace(position, null);
     }
-  }, [activeMultiplier, activePosition, locked, isAdvanced, placements, canAutoFillOneAt, onPlace, onSwap, onPlaceMultiplier]);
+  }, [activeMultiplier, activeNumber, locked, isAdvanced, placements, canAutoFillOneAt, onPlace, onPlaceMultiplier]);
 
   const handleNumberClick = useCallback((num: PuzzleNumber) => {
     if (locked) return;
 
     if (activeMultiplier !== null) {
       setActiveMultiplier(null);
-      return;
     }
 
-    if (activePosition) {
-      onPlace(activePosition, num);
-      setActivePosition(null);
-    }
-  }, [locked, activeMultiplier, activePosition, onPlace]);
+    setActiveNumber(activeNumber === num ? null : num);
+  }, [locked, activeMultiplier, activeNumber]);
 
   const handleMultiplierClick = useCallback((card: MultiplierCard) => {
     if (locked) return;
     setActiveMultiplier(activeMultiplier === card ? null : card);
-    setActivePosition(null);
+    setActiveNumber(null);
   }, [locked, activeMultiplier]);
 
   const { touchDrag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier, startTapTracking } = useTouchDrag(
@@ -261,7 +247,7 @@ export default function SoloGameScreen({
             products={puzzle.products}
             placements={placements}
             multiplierPlacements={multiplierPlacements}
-            activePosition={activePosition}
+            activeNumber={activeNumber}
             activeMultiplier={activeTouchIsMultiplier ? (touchDrag?.number as MultiplierCard) : activeMultiplier}
             dragOverPosition={effectiveDragOver}
             locked={locked}
@@ -302,6 +288,7 @@ export default function SoloGameScreen({
             locked={locked}
             accentColor={accentColor}
             difficulty={isAdvanced ? 'advanced' : 'basic'}
+            activeNumber={activeNumber}
             onDragStart={() => {}}
             onNumberClick={handleNumberClick}
             onTouchStartNumber={(num, e) => !locked && startTracking('pool', num, e)}

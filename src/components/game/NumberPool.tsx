@@ -8,6 +8,7 @@ interface NumberPoolProps {
   locked: boolean;
   accentColor: string;
   difficulty?: Difficulty;
+  activeNumber?: PuzzleNumber | null;
   onDragStart: (num: PuzzleNumber, e: React.DragEvent) => void;
   onNumberClick: (num: PuzzleNumber) => void;
   onTouchStartNumber: (num: PuzzleNumber, e: React.TouchEvent) => void;
@@ -19,6 +20,7 @@ export default function NumberPool({
   locked,
   accentColor,
   difficulty = 'basic',
+  activeNumber = null,
   onDragStart,
   onNumberClick,
   onTouchStartNumber,
@@ -33,6 +35,7 @@ export default function NumberPool({
   }
 
   const usedCountPerValue = new Map<PuzzleNumber, number>();
+  let foundActiveIndex = -1;
 
   return (
     <div className="flex gap-2 justify-center flex-wrap">
@@ -41,6 +44,9 @@ export default function NumberPool({
         const totalPlaced = placedCounts.get(num) ?? 0;
         const used = usedSoFar < totalPlaced;
         usedCountPerValue.set(num, usedSoFar + 1);
+
+        const isActive = !used && activeNumber === num && foundActiveIndex === -1;
+        if (isActive) foundActiveIndex = idx;
 
         return (
           <button
@@ -69,7 +75,10 @@ export default function NumberPool({
               cursor: locked || used ? 'default' : 'grab',
               boxShadow: used
                 ? 'none'
-                : `0 0 6px ${accentColor}60, 0 0 12px ${accentColor}30, inset 0 1px 2px ${accentColor}20`,
+                : isActive
+                  ? `0 0 0 3px ${accentColor}, 0 0 12px ${accentColor}80, 0 0 20px ${accentColor}50`
+                  : `0 0 6px ${accentColor}60, 0 0 12px ${accentColor}30, inset 0 1px 2px ${accentColor}20`,
+              transform: isActive ? 'scale(1.1)' : 'scale(1)',
             }}
           >
             {num}
