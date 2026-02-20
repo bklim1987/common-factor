@@ -192,6 +192,9 @@ export default function SoloGameScreen({
     if (source === 'circle' && sourcePos) {
       onPlace(sourcePos as Position, null);
     }
+    if (source === 'circle-multiplier-peel' && sourcePos) {
+      onPeelMultiplier(sourcePos as Position);
+    }
   };
 
   return (

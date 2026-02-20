@@ -249,8 +249,12 @@ export default function PlayerBoard({
       if (source === 'circle' && sourcePos) {
         onPlace(sourcePos as Position, null);
       }
+
+      if (source === 'circle-multiplier-peel' && sourcePos) {
+        onPeelMultiplier(sourcePos as Position);
+      }
     },
-    [onPlace]
+    [onPlace, onPeelMultiplier]
   );
 
   return (

@@ -173,6 +173,8 @@ export function useTouchDrag(
             if (target && target !== t.sourcePosition && placeMultiplierRef.current && peelMultiplierRef.current) {
               peelMultiplierRef.current(t.sourcePosition!);
               placeMultiplierRef.current(target, t.number as MultiplierCard);
+            } else if (!target && peelMultiplierRef.current) {
+              peelMultiplierRef.current(t.sourcePosition!);
             }
           } else if (target) {
             if (t.source === 'pool') {
