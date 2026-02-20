@@ -49,29 +49,13 @@ export default function SoloGameScreen({
     return placements[position] == null && availableOnes > 0;
   }, [placements, availableOnes]);
 
-  const { touchDrag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier } = useTouchDrag(
-    svgContainerRef,
-    onPlace,
-    onSwap,
-    onPlaceMultiplier,
-    onPeelMultiplier,
-    canAutoFillOneAt,
-  );
-
-  if (!puzzle) return null;
-
   const locked = phase === 'correct';
   const isWrong = phase === 'wrong';
   const isCorrect = phase === 'correct';
   const isAdvanced = difficulty === 'advanced';
-  const allFilled = Object.keys(placements).length === 6;
-  const effectiveDragOver = touchDrag?.overPosition ?? dragOverPosition;
-  const activeTouchIsMultiplier = touchDrag?.source === 'multiplier-pool';
   const accentColor = '#2563eb';
 
-  const totalCompleted = roundResults.length;
-
-  const handleCircleClick = (position: Position) => {
+  const handleCircleClick = useCallback((position: Position) => {
     if (locked) return;
 
     if (activeMultiplier !== null) {
@@ -105,9 +89,9 @@ export default function SoloGameScreen({
     } else {
       setActivePosition(position);
     }
-  };
+  }, [activeMultiplier, activePosition, locked, isAdvanced, placements, canAutoFillOneAt, onPlace, onSwap, onPlaceMultiplier]);
 
-  const handleNumberClick = (num: PuzzleNumber) => {
+  const handleNumberClick = useCallback((num: PuzzleNumber) => {
     if (locked) return;
 
     if (activeMultiplier !== null) {
@@ -119,13 +103,32 @@ export default function SoloGameScreen({
       onPlace(activePosition, num);
       setActivePosition(null);
     }
-  };
+  }, [locked, activeMultiplier, activePosition, onPlace]);
 
-  const handleMultiplierClick = (card: MultiplierCard) => {
+  const handleMultiplierClick = useCallback((card: MultiplierCard) => {
     if (locked) return;
     setActiveMultiplier(activeMultiplier === card ? null : card);
     setActivePosition(null);
-  };
+  }, [locked, activeMultiplier]);
+
+  const { touchDrag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier, startTapTracking } = useTouchDrag(
+    svgContainerRef,
+    onPlace,
+    onSwap,
+    onPlaceMultiplier,
+    onPeelMultiplier,
+    canAutoFillOneAt,
+    handleCircleClick,
+    handleNumberClick,
+    handleMultiplierClick,
+  );
+
+  if (!puzzle) return null;
+
+  const allFilled = Object.keys(placements).length === 6;
+  const effectiveDragOver = touchDrag?.overPosition ?? dragOverPosition;
+  const activeTouchIsMultiplier = touchDrag?.source === 'multiplier-pool';
+  const totalCompleted = roundResults.length;
 
   const handleDragOverCircle = (position: Position, e: React.DragEvent) => {
     e.preventDefault();
@@ -271,6 +274,7 @@ export default function SoloGameScreen({
             onDragLeave={() => setDragOverPosition(null)}
             onDragStart={handleDragStartFromCircle}
             onTouchStartCircle={(pos, num, e) => !locked && startTracking(pos, num, e)}
+            onTouchStartCircleTap={!locked ? (pos, e) => startTapTracking('circle', e, pos) : undefined}
             onRemoveMultiplier={!locked ? onRemoveMultiplier : undefined}
             onPeelMultiplierDragStart={!locked && isAdvanced ? handlePeelMultiplierDragStart : undefined}
             onPeelMultiplierTouchStart={!locked && isAdvanced ? (pos, card, e) => startTrackingPeelMultiplier(pos, card, e) : undefined}
@@ -301,6 +305,7 @@ export default function SoloGameScreen({
             onDragStart={() => {}}
             onNumberClick={handleNumberClick}
             onTouchStartNumber={(num, e) => !locked && startTracking('pool', num, e)}
+            onTouchStartNumberTap={!locked ? (num, e) => startTapTracking('number', e, undefined, num) : undefined}
           />
         </div>
 
@@ -314,6 +319,7 @@ export default function SoloGameScreen({
               onMultiplierClick={handleMultiplierClick}
               onDragStart={() => {}}
               onTouchStart={(card, e) => !locked && startTrackingMultiplier(card, e)}
+              onTouchStartTap={!locked ? (card, e) => startTapTracking('multiplier', e, undefined, undefined, card) : undefined}
             />
           </div>
         )}

@@ -9,6 +9,7 @@ interface MultiplierPoolProps {
   onMultiplierClick: (card: MultiplierCard) => void;
   onDragStart: (card: MultiplierCard, e: React.DragEvent) => void;
   onTouchStart: (card: MultiplierCard, e: React.TouchEvent) => void;
+  onTouchStartTap?: (card: MultiplierCard, e: React.TouchEvent) => void;
 }
 
 function isCardPlaced(card: MultiplierCard, multiplierPlacements: MultiplierPlacements): boolean {
@@ -33,6 +34,7 @@ export default function MultiplierPool({
   onMultiplierClick,
   onDragStart,
   onTouchStart,
+  onTouchStartTap,
 }: MultiplierPoolProps) {
   return (
     <div className="flex gap-3 justify-center items-center">
@@ -55,7 +57,11 @@ export default function MultiplierPool({
               }
             }}
             onClick={() => !locked && !placed && onMultiplierClick(card)}
-            onTouchStart={(e) => !locked && !placed && onTouchStart(card, e)}
+            onTouchStart={(e) => {
+              if (locked || placed) return;
+              onTouchStart(card, e);
+              if (onTouchStartTap) onTouchStartTap(card, e);
+            }}
             title={placed ? `×${card} placed at ${placedAt}` : `Apply ×${card} multiplier`}
             className="relative w-12 h-12 flex items-center justify-center font-bold text-base transition-all duration-200 border-2 select-none"
             style={{

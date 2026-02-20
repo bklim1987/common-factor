@@ -34,6 +34,7 @@ interface TriangleSVGProps {
   onDragLeave: () => void;
   onDragStart: (position: Position, num: PuzzleNumber, e: React.DragEvent) => void;
   onTouchStartCircle: (position: Position, num: PuzzleNumber, e: React.TouchEvent) => void;
+  onTouchStartCircleTap?: (position: Position, e: React.TouchEvent) => void;
   onRemoveMultiplier?: (position: Position) => void;
   onPeelMultiplierDragStart?: (position: Position, card: MultiplierCard, e: React.DragEvent) => void;
   onPeelMultiplierTouchStart?: (position: Position, card: MultiplierCard, e: React.TouchEvent) => void;
@@ -56,6 +57,7 @@ export default function TriangleSVG({
   onDragLeave,
   onDragStart,
   onTouchStartCircle,
+  onTouchStartCircleTap,
   onRemoveMultiplier,
   onPeelMultiplierDragStart,
   onPeelMultiplierTouchStart,
@@ -213,6 +215,11 @@ export default function TriangleSVG({
           <g
             key={position}
             onClick={() => !locked && onCircleClick(position)}
+            onTouchStart={(e) => {
+              if (!locked && onTouchStartCircleTap) {
+                onTouchStartCircleTap(position, e);
+              }
+            }}
             onDragOver={(e) => {
               if (!locked) {
                 e.preventDefault();
