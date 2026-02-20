@@ -11,7 +11,6 @@ interface NumberPoolProps {
   onDragStart: (num: PuzzleNumber, e: React.DragEvent) => void;
   onNumberClick: (num: PuzzleNumber) => void;
   onTouchStartNumber: (num: PuzzleNumber, e: React.TouchEvent) => void;
-  onTouchStartNumberTap?: (num: PuzzleNumber, e: React.TouchEvent) => void;
 }
 
 export default function NumberPool({
@@ -22,7 +21,6 @@ export default function NumberPool({
   onDragStart,
   onNumberClick,
   onTouchStartNumber,
-  onTouchStartNumberTap,
 }: NumberPoolProps) {
   const poolNumbers = difficulty === 'advanced' ? ADVANCED_POOL : BASIC_POOL;
 
@@ -58,7 +56,6 @@ export default function NumberPool({
             onTouchStart={(e) => {
               if (locked || used) return;
               onTouchStartNumber(num, e);
-              if (onTouchStartNumberTap) onTouchStartNumberTap(num, e);
             }}
             className="w-12 h-12 rounded-lg text-lg font-bold transition-all duration-200 border-2 flex items-center justify-center"
             style={{
