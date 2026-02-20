@@ -4,13 +4,6 @@ export type MultiplierCard = 2 | 3;
 export const MULTIPLIER_CARDS: MultiplierCard[] = [2, 3];
 export type MultiplierPlacements = Partial<Record<Position, MultiplierCard[]>>;
 
-export interface FloatingMarker {
-  id: string;
-  card: MultiplierCard;
-  x: number;
-  y: number;
-}
-
 export type Position =
   | 'top'
   | 'middleLeft'
