@@ -74,8 +74,11 @@ export default function PlayerBoard({
     (position: Position) => {
       if (locked) return;
 
+      const hasNumber = placements[position] != null;
+      const hasMultiplier = (multiplierPlacements[position]?.length ?? 0) > 0;
+
       if (activeMultiplier !== null) {
-        if (placements[position] != null || isAdvanced) {
+        if (hasNumber || isAdvanced) {
           onPlaceMultiplier(position, activeMultiplier);
           setActiveMultiplier(null);
         } else if (canAutoFillOneAt(position)) {
@@ -92,11 +95,13 @@ export default function PlayerBoard({
         return;
       }
 
-      if (placements[position] != null) {
+      if (hasNumber) {
         onPlace(position, null);
+      } else if (hasMultiplier) {
+        onRemoveMultiplier(position);
       }
     },
-    [activeNumber, activeMultiplier, placements, locked, isAdvanced, onPlace, onPlaceMultiplier, canAutoFillOneAt]
+    [activeNumber, activeMultiplier, placements, multiplierPlacements, locked, isAdvanced, onPlace, onPlaceMultiplier, onRemoveMultiplier, canAutoFillOneAt]
   );
 
   const handleNumberClick = useCallback(

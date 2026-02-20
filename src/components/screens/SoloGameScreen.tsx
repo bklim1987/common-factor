@@ -58,8 +58,11 @@ export default function SoloGameScreen({
   const handleCircleClick = useCallback((position: Position) => {
     if (locked) return;
 
+    const hasNumber = placements[position] != null;
+    const hasMultiplier = (multiplierPlacements[position]?.length ?? 0) > 0;
+
     if (activeMultiplier !== null) {
-      if (placements[position] != null || isAdvanced) {
+      if (hasNumber || isAdvanced) {
         onPlaceMultiplier(position, activeMultiplier);
         setActiveMultiplier(null);
       } else if (canAutoFillOneAt(position)) {
@@ -76,10 +79,12 @@ export default function SoloGameScreen({
       return;
     }
 
-    if (placements[position] != null) {
+    if (hasNumber) {
       onPlace(position, null);
+    } else if (hasMultiplier) {
+      onRemoveMultiplier(position);
     }
-  }, [activeMultiplier, activeNumber, locked, isAdvanced, placements, canAutoFillOneAt, onPlace, onPlaceMultiplier]);
+  }, [activeMultiplier, activeNumber, locked, isAdvanced, placements, multiplierPlacements, canAutoFillOneAt, onPlace, onPlaceMultiplier, onRemoveMultiplier]);
 
   const handleNumberClick = useCallback((num: PuzzleNumber) => {
     if (locked) return;
