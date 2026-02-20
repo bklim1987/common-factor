@@ -385,6 +385,22 @@ export default function TriangleSVG({
                 )}
               </foreignObject>
             )}
+
+            {value == null && hasMultiplier && !locked && onPeelMultiplierDragStart && onPeelMultiplierTouchStart && (
+              <foreignObject
+                x={x - CIRCLE_R}
+                y={y - CIRCLE_R}
+                width={CIRCLE_R * 2}
+                height={CIRCLE_R * 2}
+              >
+                <div
+                  draggable
+                  onDragStart={(e) => onPeelMultiplierDragStart(position, multiplierArr[multiplierArr.length - 1], e)}
+                  onTouchStart={(e) => onPeelMultiplierTouchStart(position, multiplierArr[multiplierArr.length - 1], e)}
+                  style={{ width: '100%', height: '100%', cursor: 'grab' }}
+                />
+              </foreignObject>
+            )}
           </g>
         );
       })}
