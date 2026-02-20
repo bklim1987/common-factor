@@ -135,11 +135,16 @@ export default function PlayerBoard({
     [locked, activeMultiplier]
   );
 
-  const { touchDrag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier } = useTouchDrag(
+  const { touchDrag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier, startTapTracking } = useTouchDrag(
     svgContainerRef,
     onPlace,
+    onSwap,
     onPlaceMultiplier,
     onPeelMultiplier,
+    canAutoFillOneAt,
+    handleCircleClick,
+    handleNumberClick,
+    handleMultiplierClick,
   );
   const allFilled = Object.keys(placements).length === 6;
   const effectiveDragOver = touchDrag?.overPosition ?? dragOverPosition;
@@ -307,6 +312,7 @@ export default function PlayerBoard({
             onDragLeave={() => setDragOverPosition(null)}
             onDragStart={handleDragStartFromCircle}
             onTouchStartCircle={(pos, num, e) => !locked && startTracking(pos, num, e)}
+            onTouchStartCircleTap={!locked ? (pos, e) => startTapTracking('circle', e, pos) : undefined}
             onRemoveMultiplier={!locked ? onRemoveMultiplier : undefined}
             onPeelMultiplierDragStart={!locked && isAdvanced ? handlePeelMultiplierDragStart : undefined}
             onPeelMultiplierTouchStart={!locked && isAdvanced ? (pos, card, e) => startTrackingPeelMultiplier(pos, card, e) : undefined}
@@ -337,6 +343,7 @@ export default function PlayerBoard({
             onDragStart={() => {}}
             onNumberClick={handleNumberClick}
             onTouchStartNumber={(num, e) => !locked && startTracking('pool', num, e)}
+            onTouchStartNumberTap={!locked ? (num, e) => startTapTracking('number', e, undefined, num) : undefined}
           />
         </div>
 
@@ -350,6 +357,7 @@ export default function PlayerBoard({
               onMultiplierClick={handleMultiplierClick}
               onDragStart={() => {}}
               onTouchStart={(card, e) => !locked && startTrackingMultiplier(card, e)}
+              onTouchStartTap={!locked ? (card, e) => startTapTracking('multiplier', e, undefined, undefined, card) : undefined}
             />
           </div>
         )}

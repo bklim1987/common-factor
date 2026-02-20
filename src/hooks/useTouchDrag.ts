@@ -12,6 +12,7 @@ const SVG_CIRCLES: { position: Position; x: number; y: number }[] = [
 
 const HIT_RADIUS = 70;
 const DRAG_THRESHOLD = 8;
+const TAP_TIMEOUT = 200;
 const DRAG_VISUAL_OFFSET_Y = 36;
 
 export interface TouchDragState {
@@ -29,23 +30,51 @@ interface Tracking {
   sourcePosition?: Position;
   startX: number;
   startY: number;
+  startTime: number;
   active: boolean;
+}
+
+interface TapTracking {
+  touchId: number;
+  startX: number;
+  startY: number;
+  startTime: number;
+  type: 'circle' | 'number' | 'multiplier';
+  position?: Position;
+  num?: PuzzleNumber;
+  card?: MultiplierCard;
 }
 
 export function useTouchDrag(
   svgContainerRef: React.RefObject<HTMLDivElement>,
   onPlace: (position: Position, num: PuzzleNumber | null) => void,
+  onSwap: (from: Position, to: Position) => void,
   onPlaceMultiplier?: (position: Position, card: MultiplierCard) => void,
   onPeelMultiplier?: (position: Position) => MultiplierCard | null,
+  canAutoFillOneAt?: (position: Position) => boolean,
+  onCircleClick?: (position: Position) => void,
+  onNumberClick?: (num: PuzzleNumber) => void,
+  onMultiplierClick?: (card: MultiplierCard) => void,
 ) {
   const [drag, setDrag] = useState<TouchDragState | null>(null);
   const trackingRef = useRef<Tracking | null>(null);
+  const tapTrackingRef = useRef<TapTracking | null>(null);
   const placeRef = useRef(onPlace);
+  const swapRef = useRef(onSwap);
   const placeMultiplierRef = useRef(onPlaceMultiplier);
   const peelMultiplierRef = useRef(onPeelMultiplier);
+  const canAutoFillOneAtRef = useRef(canAutoFillOneAt);
+  const circleClickRef = useRef(onCircleClick);
+  const numberClickRef = useRef(onNumberClick);
+  const multiplierClickRef = useRef(onMultiplierClick);
   placeRef.current = onPlace;
+  swapRef.current = onSwap;
   placeMultiplierRef.current = onPlaceMultiplier;
   peelMultiplierRef.current = onPeelMultiplier;
+  canAutoFillOneAtRef.current = canAutoFillOneAt;
+  circleClickRef.current = onCircleClick;
+  numberClickRef.current = onNumberClick;
+  multiplierClickRef.current = onMultiplierClick;
 
   const toSvgCoords = useCallback((clientX: number, clientY: number, offsetY = 0) => {
     const container = svgContainerRef.current;
@@ -82,12 +111,14 @@ export function useTouchDrag(
     if (trackingRef.current) return;
     const touch = e.changedTouches[0];
     if (!touch) return;
+    const now = Date.now();
     trackingRef.current = {
       touchId: touch.identifier,
       number: num,
       source,
       startX: touch.clientX,
       startY: touch.clientY,
+      startTime: now,
       active: false,
     };
   }, []);
@@ -99,12 +130,14 @@ export function useTouchDrag(
     if (trackingRef.current) return;
     const touch = e.changedTouches[0];
     if (!touch) return;
+    const now = Date.now();
     trackingRef.current = {
       touchId: touch.identifier,
       number: card,
       source: 'multiplier-pool',
       startX: touch.clientX,
       startY: touch.clientY,
+      startTime: now,
       active: false,
     };
   }, []);
@@ -117,6 +150,7 @@ export function useTouchDrag(
     if (trackingRef.current) return;
     const touch = e.changedTouches[0];
     if (!touch) return;
+    const now = Date.now();
     trackingRef.current = {
       touchId: touch.identifier,
       number: card,
@@ -124,7 +158,30 @@ export function useTouchDrag(
       sourcePosition: position,
       startX: touch.clientX,
       startY: touch.clientY,
+      startTime: now,
       active: false,
+    };
+  }, []);
+
+  const startTapTracking = useCallback((
+    type: 'circle' | 'number' | 'multiplier',
+    e: React.TouchEvent,
+    position?: Position,
+    num?: PuzzleNumber,
+    card?: MultiplierCard,
+  ) => {
+    if (tapTrackingRef.current) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    tapTrackingRef.current = {
+      touchId: touch.identifier,
+      startX: touch.clientX,
+      startY: touch.clientY,
+      startTime: Date.now(),
+      type,
+      position,
+      num,
+      card,
     };
   }, []);
 
@@ -132,6 +189,14 @@ export function useTouchDrag(
     const onMove = (e: TouchEvent) => {
       for (let i = 0; i < e.changedTouches.length; i++) {
         const touch = e.changedTouches[i];
+
+        const tap = tapTrackingRef.current;
+        if (tap && touch.identifier === tap.touchId) {
+          if (Math.hypot(touch.clientX - tap.startX, touch.clientY - tap.startY) >= DRAG_THRESHOLD) {
+            tapTrackingRef.current = null;
+          }
+        }
+
         const t = trackingRef.current;
         if (t && touch.identifier === t.touchId) {
           if (!t.active) {
@@ -153,6 +218,24 @@ export function useTouchDrag(
     const onEnd = (e: TouchEvent) => {
       for (let i = 0; i < e.changedTouches.length; i++) {
         const touch = e.changedTouches[i];
+
+        const tap = tapTrackingRef.current;
+        if (tap && touch.identifier === tap.touchId) {
+          const elapsed = Date.now() - tap.startTime;
+          const dist = Math.hypot(touch.clientX - tap.startX, touch.clientY - tap.startY);
+          if (elapsed < TAP_TIMEOUT && dist < DRAG_THRESHOLD) {
+            e.preventDefault();
+            if (tap.type === 'circle' && tap.position && circleClickRef.current) {
+              circleClickRef.current(tap.position);
+            } else if (tap.type === 'number' && tap.num != null && numberClickRef.current) {
+              numberClickRef.current(tap.num);
+            } else if (tap.type === 'multiplier' && tap.card != null && multiplierClickRef.current) {
+              multiplierClickRef.current(tap.card);
+            }
+          }
+          tapTrackingRef.current = null;
+        }
+
         const t = trackingRef.current;
         if (t && touch.identifier === t.touchId) {
           if (t.active) {
@@ -189,6 +272,9 @@ export function useTouchDrag(
     const onCancel = (e: TouchEvent) => {
       for (let i = 0; i < e.changedTouches.length; i++) {
         const touch = e.changedTouches[i];
+        if (tapTrackingRef.current?.touchId === touch.identifier) {
+          tapTrackingRef.current = null;
+        }
         if (trackingRef.current?.touchId === touch.identifier) {
           trackingRef.current = null;
           setDrag(null);
@@ -206,5 +292,5 @@ export function useTouchDrag(
     };
   }, [getHoveredCircle]);
 
-  return { touchDrag: drag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier };
+  return { touchDrag: drag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier, startTapTracking };
 }
