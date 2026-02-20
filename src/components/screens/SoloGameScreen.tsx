@@ -111,11 +111,16 @@ export default function SoloGameScreen({
     setActivePosition(null);
   }, [locked, activeMultiplier]);
 
-  const { touchDrag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier } = useTouchDrag(
+  const { touchDrag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier, startTapTracking } = useTouchDrag(
     svgContainerRef,
     onPlace,
+    onSwap,
     onPlaceMultiplier,
     onPeelMultiplier,
+    canAutoFillOneAt,
+    handleCircleClick,
+    handleNumberClick,
+    handleMultiplierClick,
   );
 
   if (!puzzle) return null;
@@ -269,6 +274,7 @@ export default function SoloGameScreen({
             onDragLeave={() => setDragOverPosition(null)}
             onDragStart={handleDragStartFromCircle}
             onTouchStartCircle={(pos, num, e) => !locked && startTracking(pos, num, e)}
+            onTouchStartCircleTap={!locked ? (pos, e) => startTapTracking('circle', e, pos) : undefined}
             onRemoveMultiplier={!locked ? onRemoveMultiplier : undefined}
             onPeelMultiplierDragStart={!locked && isAdvanced ? handlePeelMultiplierDragStart : undefined}
             onPeelMultiplierTouchStart={!locked && isAdvanced ? (pos, card, e) => startTrackingPeelMultiplier(pos, card, e) : undefined}
@@ -299,6 +305,7 @@ export default function SoloGameScreen({
             onDragStart={() => {}}
             onNumberClick={handleNumberClick}
             onTouchStartNumber={(num, e) => !locked && startTracking('pool', num, e)}
+            onTouchStartNumberTap={!locked ? (num, e) => startTapTracking('number', e, undefined, num) : undefined}
           />
         </div>
 
@@ -312,6 +319,7 @@ export default function SoloGameScreen({
               onMultiplierClick={handleMultiplierClick}
               onDragStart={() => {}}
               onTouchStart={(card, e) => !locked && startTrackingMultiplier(card, e)}
+              onTouchStartTap={!locked ? (card, e) => startTapTracking('multiplier', e, undefined, undefined, card) : undefined}
             />
           </div>
         )}
