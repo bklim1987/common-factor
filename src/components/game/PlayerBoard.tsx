@@ -74,8 +74,7 @@ export default function PlayerBoard({
     (position: Position) => {
       if (locked) return;
 
-      const currentValue = placements[position];
-      const hasNumber = currentValue != null;
+      const hasNumber = placements[position] != null;
       const hasMultiplier = (multiplierPlacements[position]?.length ?? 0) > 0;
 
       if (activeMultiplier !== null) {
@@ -91,12 +90,8 @@ export default function PlayerBoard({
       }
 
       if (activeNumber !== null) {
-        if (currentValue === activeNumber) {
-          setActiveNumber(null);
-        } else {
-          onPlace(position, activeNumber);
-          setActiveNumber(null);
-        }
+        onPlace(position, activeNumber);
+        setActiveNumber(null);
         return;
       }
 
