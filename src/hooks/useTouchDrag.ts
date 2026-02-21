@@ -256,8 +256,7 @@ export function useTouchDrag(
               if (t.source === 'pool') {
                 placeRef.current(target, t.number as PuzzleNumber);
               } else if (target !== t.source) {
-                placeRef.current(target, t.number as PuzzleNumber);
-                placeRef.current(t.source as Position, null);
+                swapRef.current(t.source as Position, target);
               }
             } else if (t.source !== 'pool') {
               placeRef.current(t.source as Position, null);

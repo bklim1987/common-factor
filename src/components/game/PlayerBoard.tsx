@@ -178,19 +178,13 @@ export default function PlayerBoard({
       if (numStr) {
         const num = Number(numStr) as PuzzleNumber;
         if (source === 'circle' && sourcePos) {
-          const targetValue = placements[position];
-          if (targetValue != null) {
-            onSwap(sourcePos as Position, position);
-          } else {
-            onPlace(position, num);
-            onPlace(sourcePos as Position, null);
-          }
+          onSwap(sourcePos as Position, position);
         } else {
           onPlace(position, num);
         }
       }
     },
-    [onPlace, onSwap, onPlaceMultiplier, canAutoFillOneAt, placements]
+    [onPlace, onSwap, onPlaceMultiplier, onPeelMultiplier]
   );
 
   const handleDragStartFromCircle = useCallback(
