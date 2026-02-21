@@ -197,6 +197,47 @@ export default function PlayerBoard({
     [onPlace, onSwap, onPlaceMultiplier, onPeelMultiplier]
   );
 
+  const handleDragStartFromCircle = useCallback(
+    (position: Position, _num: PuzzleNumber, e: React.DragEvent) => {
+      e.dataTransfer.setData('number', String(_num));
+      e.dataTransfer.setData('source', 'circle');
+      e.dataTransfer.setData('sourcePosition', position);
+    },
+    []
+  );
+
+  const handlePeelMultiplierDragStart = useCallback(
+    (position: Position, card: MultiplierCard, e: React.DragEvent) => {
+      e.dataTransfer.setData('multiplier', String(card));
+      e.dataTransfer.setData('source', 'circle-multiplier-peel');
+      e.dataTransfer.setData('sourcePosition', position);
+
+      const ghost = document.createElement('div');
+      ghost.style.cssText = `
+        position: fixed;
+        top: -1000px;
+        left: -1000px;
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: ${accentColor}80;
+        border: 2px solid ${accentColor};
+        color: #ffffff;
+        font-weight: bold;
+        font-size: 14px;
+        clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+        opacity: 0.9;
+      `;
+      ghost.textContent = `×${card}`;
+      document.body.appendChild(ghost);
+      e.dataTransfer.setDragImage(ghost, 24, 24);
+      requestAnimationFrame(() => document.body.removeChild(ghost));
+    },
+    [accentColor]
+  );
+
   const handleEmptySpaceDrop = useCallback(
     (e: React.DragEvent) => {
       e.preventDefault();
@@ -264,11 +305,13 @@ export default function PlayerBoard({
             onDragOver={handleDragOverCircle}
             onDrop={handleDropOnCircle}
             onDragLeave={() => setDragOverPosition(null)}
+            onDragStart={handleDragStartFromCircle}
             onTouchStartCircle={(pos, num, e) => !locked && startTracking(pos, num, e)}
             onTouchStartCircleTap={!locked ? (pos, e) => startTapTracking('circle', e, pos) : undefined}
             onMouseDownCircle={!locked ? (pos, num, e) => startMouseTracking(pos, num, e) : undefined}
             onMouseDownCircleTap={!locked ? (pos, e) => startClickTracking('circle', e, pos) : undefined}
             onRemoveMultiplier={!locked ? onRemoveMultiplier : undefined}
+            onPeelMultiplierDragStart={!locked && isAdvanced ? handlePeelMultiplierDragStart : undefined}
             onPeelMultiplierTouchStart={!locked && isAdvanced ? (pos, card, e) => startTrackingPeelMultiplier(pos, card, e) : undefined}
             onPeelMultiplierMouseDown={!locked && isAdvanced ? (pos, card, e) => startMouseTrackingPeelMultiplier(pos, card, e) : undefined}
           />
