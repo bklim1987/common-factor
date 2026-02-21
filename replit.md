@@ -4,6 +4,7 @@
 A two-player competitive triangle puzzle game with Best-of-1 and Best-of-3 modes, plus solo training mode. Players place numbers in a triangle to match target products. The game supports anonymous access without authentication.
 
 ## Recent Changes
+- 2026-02-21: Restructured index.html to root for Vercel compatibility (Vite root changed from client/ to .)
 - 2026-02-21: Migrated from Bolt/Supabase to Replit fullstack-js architecture with Neon Postgres
 
 ## Project Architecture
@@ -16,6 +17,7 @@ A two-player competitive triangle puzzle game with Best-of-1 and Best-of-3 modes
 
 ### Directory Structure
 ```
+index.html           - Root HTML entry point (Vite root)
 client/              - Frontend React application
   src/
     components/

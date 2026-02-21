@@ -44,7 +44,6 @@ export async function setupVite(app: Express): Promise<Server> {
       const clientTemplate = path.resolve(
         import.meta.dirname,
         "..",
-        "client",
         "index.html",
       );
 
