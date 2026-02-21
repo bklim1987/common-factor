@@ -402,7 +402,7 @@ export default function PlayerBoard({
             transform: 'translate(-50%, -50%)',
           }}
         >
-          {touchDrag.source === 'multiplier-pool' ? (
+          {touchDrag.source === 'multiplier-pool' || touchDrag.source === 'circle-multiplier' ? (
             <div
               className="w-12 h-12 flex items-center justify-center text-white font-bold text-base shadow-xl"
               style={{
