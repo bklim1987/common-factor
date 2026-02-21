@@ -126,7 +126,17 @@ export default function PlayerBoard({
     [locked, activeMultiplier]
   );
 
-  const { touchDrag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier, startTapTracking } = useTouchDrag(
+  const {
+    touchDrag,
+    startTracking,
+    startTrackingMultiplier,
+    startTrackingPeelMultiplier,
+    startTapTracking,
+    startMouseTracking,
+    startMouseTrackingMultiplier,
+    startMouseTrackingPeelMultiplier,
+    startClickTracking,
+  } = useTouchDrag(
     svgContainerRef,
     onPlace,
     onSwap,
@@ -298,9 +308,12 @@ export default function PlayerBoard({
             onDragStart={handleDragStartFromCircle}
             onTouchStartCircle={(pos, num, e) => !locked && startTracking(pos, num, e)}
             onTouchStartCircleTap={!locked ? (pos, e) => startTapTracking('circle', e, pos) : undefined}
+            onMouseDownCircle={!locked ? (pos, num, e) => startMouseTracking(pos, num, e) : undefined}
+            onMouseDownCircleTap={!locked ? (pos, e) => startClickTracking('circle', e, pos) : undefined}
             onRemoveMultiplier={!locked ? onRemoveMultiplier : undefined}
             onPeelMultiplierDragStart={!locked && isAdvanced ? handlePeelMultiplierDragStart : undefined}
             onPeelMultiplierTouchStart={!locked && isAdvanced ? (pos, card, e) => startTrackingPeelMultiplier(pos, card, e) : undefined}
+            onPeelMultiplierMouseDown={!locked && isAdvanced ? (pos, card, e) => startMouseTrackingPeelMultiplier(pos, card, e) : undefined}
           />
           <CycleButtonsOverlay
             placements={placements}
@@ -330,6 +343,8 @@ export default function PlayerBoard({
             onNumberClick={handleNumberClick}
             onTouchStartNumber={(num, e) => !locked && startTracking('pool', num, e)}
             onTouchStartNumberTap={!locked ? (num, e) => startTapTracking('number', e, undefined, num) : undefined}
+            onMouseDownNumber={!locked ? (num, e) => startMouseTracking('pool', num, e) : undefined}
+            onMouseDownNumberTap={!locked ? (num, e) => startClickTracking('number', e, undefined, num) : undefined}
           />
         </div>
 
@@ -344,6 +359,8 @@ export default function PlayerBoard({
               onDragStart={() => {}}
               onTouchStart={(card, e) => !locked && startTrackingMultiplier(card, e)}
               onTouchStartTap={!locked ? (card, e) => startTapTracking('multiplier', e, undefined, undefined, card) : undefined}
+              onMouseDown={!locked ? (card, e) => startMouseTrackingMultiplier(card, e) : undefined}
+              onMouseDownTap={!locked ? (card, e) => startClickTracking('multiplier', e, undefined, undefined, card) : undefined}
             />
           </div>
         )}

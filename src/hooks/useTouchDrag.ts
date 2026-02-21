@@ -34,8 +34,28 @@ interface Tracking {
   active: boolean;
 }
 
+interface MouseTracking {
+  number: PuzzleNumber | MultiplierCard;
+  source: 'pool' | 'multiplier-pool' | 'circle-multiplier' | Position;
+  sourcePosition?: Position;
+  startX: number;
+  startY: number;
+  startTime: number;
+  active: boolean;
+}
+
 interface TapTracking {
   touchId: number;
+  startX: number;
+  startY: number;
+  startTime: number;
+  type: 'circle' | 'number' | 'multiplier';
+  position?: Position;
+  num?: PuzzleNumber;
+  card?: MultiplierCard;
+}
+
+interface ClickTracking {
   startX: number;
   startY: number;
   startTime: number;
@@ -58,7 +78,9 @@ export function useTouchDrag(
 ) {
   const [drag, setDrag] = useState<TouchDragState | null>(null);
   const trackingRef = useRef<Tracking | null>(null);
+  const mouseTrackingRef = useRef<MouseTracking | null>(null);
   const tapTrackingRef = useRef<TapTracking | null>(null);
+  const clickTrackingRef = useRef<ClickTracking | null>(null);
   const placeRef = useRef(onPlace);
   const swapRef = useRef(onSwap);
   const placeMultiplierRef = useRef(onPlaceMultiplier);
@@ -185,6 +207,79 @@ export function useTouchDrag(
     };
   }, []);
 
+  const startMouseTracking = useCallback((
+    source: 'pool' | Position,
+    num: PuzzleNumber,
+    e: React.MouseEvent,
+  ) => {
+    if (mouseTrackingRef.current || e.button !== 0) return;
+    e.preventDefault();
+    const now = Date.now();
+    mouseTrackingRef.current = {
+      number: num,
+      source,
+      startX: e.clientX,
+      startY: e.clientY,
+      startTime: now,
+      active: false,
+    };
+  }, []);
+
+  const startMouseTrackingMultiplier = useCallback((
+    card: MultiplierCard,
+    e: React.MouseEvent,
+  ) => {
+    if (mouseTrackingRef.current || e.button !== 0) return;
+    e.preventDefault();
+    const now = Date.now();
+    mouseTrackingRef.current = {
+      number: card,
+      source: 'multiplier-pool',
+      startX: e.clientX,
+      startY: e.clientY,
+      startTime: now,
+      active: false,
+    };
+  }, []);
+
+  const startMouseTrackingPeelMultiplier = useCallback((
+    position: Position,
+    card: MultiplierCard,
+    e: React.MouseEvent,
+  ) => {
+    if (mouseTrackingRef.current || e.button !== 0) return;
+    e.preventDefault();
+    const now = Date.now();
+    mouseTrackingRef.current = {
+      number: card,
+      source: 'circle-multiplier',
+      sourcePosition: position,
+      startX: e.clientX,
+      startY: e.clientY,
+      startTime: now,
+      active: false,
+    };
+  }, []);
+
+  const startClickTracking = useCallback((
+    type: 'circle' | 'number' | 'multiplier',
+    e: React.MouseEvent,
+    position?: Position,
+    num?: PuzzleNumber,
+    card?: MultiplierCard,
+  ) => {
+    if (clickTrackingRef.current || e.button !== 0) return;
+    clickTrackingRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      startTime: Date.now(),
+      type,
+      position,
+      num,
+      card,
+    };
+  }, []);
+
   useEffect(() => {
     const onMove = (e: TouchEvent) => {
       for (let i = 0; i < e.changedTouches.length; i++) {
@@ -281,15 +376,103 @@ export function useTouchDrag(
       }
     };
 
+    const onMouseMove = (e: MouseEvent) => {
+      const click = clickTrackingRef.current;
+      if (click) {
+        if (Math.hypot(e.clientX - click.startX, e.clientY - click.startY) >= DRAG_THRESHOLD) {
+          clickTrackingRef.current = null;
+        }
+      }
+
+      const m = mouseTrackingRef.current;
+      if (m) {
+        if (!m.active) {
+          if (Math.hypot(e.clientX - m.startX, e.clientY - m.startY) < DRAG_THRESHOLD) return;
+          m.active = true;
+        }
+        e.preventDefault();
+        setDrag({
+          number: m.number,
+          source: m.source,
+          x: e.clientX,
+          y: e.clientY,
+          overPosition: getHoveredCircle(e.clientX, e.clientY),
+        });
+      }
+    };
+
+    const onMouseUp = (e: MouseEvent) => {
+      const click = clickTrackingRef.current;
+      if (click && e.button === 0) {
+        const elapsed = Date.now() - click.startTime;
+        const dist = Math.hypot(e.clientX - click.startX, e.clientY - click.startY);
+        if (elapsed < TAP_TIMEOUT && dist < DRAG_THRESHOLD) {
+          e.preventDefault();
+          if (click.type === 'circle' && click.position && circleClickRef.current) {
+            circleClickRef.current(click.position);
+          } else if (click.type === 'number' && click.num != null && numberClickRef.current) {
+            numberClickRef.current(click.num);
+          } else if (click.type === 'multiplier' && click.card != null && multiplierClickRef.current) {
+            multiplierClickRef.current(click.card);
+          }
+        }
+        clickTrackingRef.current = null;
+      }
+
+      const m = mouseTrackingRef.current;
+      if (m && e.button === 0) {
+        if (m.active) {
+          e.preventDefault();
+          const target = getHoveredCircle(e.clientX, e.clientY);
+          if (m.source === 'multiplier-pool') {
+            if (target && placeMultiplierRef.current) {
+              placeMultiplierRef.current(target, m.number as MultiplierCard);
+            }
+          } else if (m.source === 'circle-multiplier') {
+            if (target && target !== m.sourcePosition && placeMultiplierRef.current && peelMultiplierRef.current) {
+              peelMultiplierRef.current(m.sourcePosition!);
+              placeMultiplierRef.current(target, m.number as MultiplierCard);
+            } else if (!target && peelMultiplierRef.current) {
+              peelMultiplierRef.current(m.sourcePosition!);
+            }
+          } else if (target) {
+            if (m.source === 'pool') {
+              placeRef.current(target, m.number as PuzzleNumber);
+            } else if (target !== m.source) {
+              swapRef.current(m.source as Position, target);
+            }
+          } else if (m.source !== 'pool') {
+            placeRef.current(m.source as Position, null);
+          }
+        }
+        mouseTrackingRef.current = null;
+        setDrag(null);
+      }
+    };
+
     document.addEventListener('touchmove', onMove, { passive: false });
     document.addEventListener('touchend', onEnd);
     document.addEventListener('touchcancel', onCancel);
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
     return () => {
       document.removeEventListener('touchmove', onMove);
       document.removeEventListener('touchend', onEnd);
       document.removeEventListener('touchcancel', onCancel);
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseup', onMouseUp);
     };
   }, [getHoveredCircle]);
 
-  return { touchDrag: drag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier, startTapTracking };
+  return {
+    touchDrag: drag,
+    startTracking,
+    startTrackingMultiplier,
+    startTrackingPeelMultiplier,
+    startTapTracking,
+    startMouseTracking,
+    startMouseTrackingMultiplier,
+    startMouseTrackingPeelMultiplier,
+    startClickTracking,
+  };
 }
