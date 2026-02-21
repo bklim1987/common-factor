@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { BarChart3, Clock, RotateCcw, Save, Check, Trophy, Hash } from 'lucide-react';
-import type { SoloGameState, SoloScoreRecord } from '../../types/game';
+import type { SoloGameState, SoloScoreRecord, Difficulty } from '../../types/game';
 
 const LOCAL_STORAGE_KEY = 'triangle-duel-solo-scores';
 
@@ -17,8 +17,7 @@ function loadScores(): SoloScoreRecord[] {
 function saveScore(record: SoloScoreRecord) {
   const scores = loadScores();
   scores.unshift(record);
-  // Keep max 50 records
-  if (scores.length > 50) scores.length = 50;
+  if (scores.length > 100) scores.length = 100;
   localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(scores));
 }
 
@@ -31,13 +30,14 @@ export default function SoloSummaryScreen({
   state,
   onPlayAgain,
 }: SoloSummaryScreenProps) {
-  const { roundResults, playerName } = state;
+  const { roundResults, playerName, difficulty } = state;
   const [saved, setSaved] = useState(false);
-  const [history, setHistory] = useState<SoloScoreRecord[]>([]);
+  const [allHistory, setAllHistory] = useState<SoloScoreRecord[]>([]);
   const [showHistory, setShowHistory] = useState(false);
+  const [historyTab, setHistoryTab] = useState<Difficulty>(difficulty);
 
   useEffect(() => {
-    setHistory(loadScores());
+    setAllHistory(loadScores());
   }, []);
 
   const totalTimeMs = roundResults.reduce((acc, r) => acc + r.timeMs, 0);
@@ -66,6 +66,7 @@ export default function SoloSummaryScreen({
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       date: new Date().toLocaleString('zh-CN'),
       playerName,
+      difficulty,
       totalQuestions,
       roundResults: roundResults.map((r) => ({ ...r })),
       averageTimeMs: avgTimeMs,
@@ -73,27 +74,38 @@ export default function SoloSummaryScreen({
     };
     saveScore(record);
     setSaved(true);
-    setHistory(loadScores());
+    setAllHistory(loadScores());
   };
 
-  // Find best (fastest avg) and best single round
   const bestRound = roundResults.length > 0
     ? roundResults.reduce((best, r) => r.timeMs < best.timeMs ? r : best)
     : null;
 
+  const basicHistory = allHistory.filter((r) => !r.difficulty || r.difficulty === 'basic');
+  const advancedHistory = allHistory.filter((r) => r.difficulty === 'advanced');
+  const filteredHistory = historyTab === 'basic' ? basicHistory : advancedHistory;
+  const hasAnyHistory = basicHistory.length > 0 || advancedHistory.length > 0;
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center p-4">
       <div className="max-w-md w-full">
-        {/* Header */}
         <div className="text-center mb-6">
           <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-purple-500/20 border-2 border-purple-400 mb-4">
             <BarChart3 size={36} className="text-purple-400" />
           </div>
           <h1 className="text-3xl font-extrabold text-white mb-1">训练总结</h1>
-          <p className="text-purple-300/70 text-sm">{playerName} 的训练成绩</p>
+          <p className="text-purple-300/70 text-sm">
+            {playerName} 的训练成绩
+            <span className={`ml-2 px-2 py-0.5 rounded text-xs font-medium ${
+              difficulty === 'advanced'
+                ? 'bg-amber-500/20 text-amber-400'
+                : 'bg-teal-500/20 text-teal-400'
+            }`}>
+              {difficulty === 'advanced' ? '进阶' : '基础'}
+            </span>
+          </p>
         </div>
 
-        {/* Overview stats */}
         <div className="grid grid-cols-3 gap-3 mb-6">
           <div className="bg-white/10 backdrop-blur rounded-xl p-3 text-center border border-white/10">
             <Hash size={16} className="text-purple-400 mx-auto mb-1" />
@@ -114,7 +126,6 @@ export default function SoloSummaryScreen({
           </div>
         </div>
 
-        {/* Per-question details */}
         <div className="bg-white/5 backdrop-blur rounded-xl border border-white/10 mb-6 overflow-hidden">
           <div className="px-4 py-3 border-b border-white/10">
             <h3 className="text-white font-bold text-sm">每题详情</h3>
@@ -171,11 +182,11 @@ export default function SoloSummaryScreen({
           </div>
         </div>
 
-        {/* Action buttons */}
         <div className="flex gap-3 mb-6">
           {!saved ? (
             <button
               onClick={handleSave}
+              data-testid="button-save-score"
               className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               <Save size={18} />
@@ -192,6 +203,7 @@ export default function SoloSummaryScreen({
           )}
           <button
             onClick={onPlayAgain}
+            data-testid="button-play-again"
             className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
             <RotateCcw size={18} />
@@ -199,36 +211,69 @@ export default function SoloSummaryScreen({
           </button>
         </div>
 
-        {/* History toggle */}
-        {history.length > 0 && (
+        {hasAnyHistory && (
           <div>
             <button
               onClick={() => setShowHistory(!showHistory)}
+              data-testid="button-toggle-history"
               className="w-full text-center text-purple-400 hover:text-purple-300 text-sm font-medium py-2 transition-colors"
             >
-              {showHistory ? '收起历史记录' : `查看历史记录 (${history.length})`}
+              {showHistory ? '收起历史记录' : `查看历史记录 (${allHistory.length})`}
             </button>
 
             {showHistory && (
-              <div className="bg-white/5 rounded-xl border border-white/10 mt-2 overflow-hidden max-h-60 overflow-y-auto">
-                {history.map((record) => (
-                  <div
-                    key={record.id}
-                    className="px-4 py-3 border-b border-white/5 last:border-0"
+              <div className="mt-2">
+                <div className="flex rounded-lg overflow-hidden border border-white/10 mb-3">
+                  <button
+                    onClick={() => setHistoryTab('basic')}
+                    data-testid="tab-history-basic"
+                    className={`flex-1 py-2 text-sm font-medium transition-colors ${
+                      historyTab === 'basic'
+                        ? 'bg-teal-600 text-white'
+                        : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10'
+                    }`}
                   >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-white font-medium text-sm">
-                        {record.playerName}
-                      </span>
-                      <span className="text-slate-500 text-xs">{record.date}</span>
-                    </div>
-                    <div className="flex items-center gap-3 text-xs text-slate-400">
-                      <span>{record.totalQuestions} 题</span>
-                      <span>平均 {formatTime(record.averageTimeMs)}</span>
-                      <span>总计 {formatTimeLong(record.totalTimeMs)}</span>
-                    </div>
+                    基础 ({basicHistory.length})
+                  </button>
+                  <button
+                    onClick={() => setHistoryTab('advanced')}
+                    data-testid="tab-history-advanced"
+                    className={`flex-1 py-2 text-sm font-medium transition-colors ${
+                      historyTab === 'advanced'
+                        ? 'bg-amber-600 text-white'
+                        : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10'
+                    }`}
+                  >
+                    进阶 ({advancedHistory.length})
+                  </button>
+                </div>
+
+                {filteredHistory.length === 0 ? (
+                  <div className="bg-white/5 rounded-xl border border-white/10 px-4 py-6 text-center text-slate-500 text-sm">
+                    暂无{historyTab === 'basic' ? '基础' : '进阶'}模式记录
                   </div>
-                ))}
+                ) : (
+                  <div className="bg-white/5 rounded-xl border border-white/10 overflow-hidden max-h-60 overflow-y-auto">
+                    {filteredHistory.map((record) => (
+                      <div
+                        key={record.id}
+                        className="px-4 py-3 border-b border-white/5 last:border-0"
+                      >
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-white font-medium text-sm">
+                            {record.playerName}
+                          </span>
+                          <span className="text-slate-500 text-xs">{record.date}</span>
+                        </div>
+                        <div className="flex items-center gap-3 text-xs text-slate-400">
+                          <span>{record.totalQuestions} 题</span>
+                          <span>平均 {formatTime(record.averageTimeMs)}</span>
+                          <span>总计 {formatTimeLong(record.totalTimeMs)}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>

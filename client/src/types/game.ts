@@ -79,6 +79,7 @@ export interface SoloScoreRecord {
   id: string;
   date: string;
   playerName: string;
+  difficulty: Difficulty;
   totalQuestions: number;
   roundResults: SoloRoundResult[];
   averageTimeMs: number;
