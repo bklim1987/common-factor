@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import type { TriangleProducts, Placements, Position, PuzzleNumber, MultiplierPlacements, MultiplierCard } from '../../types/game';
 
 interface CirclePosition {
@@ -68,6 +69,7 @@ export default function TriangleSVG({
   onPeelMultiplierTouchStart,
   onPeelMultiplierMouseDown,
 }: TriangleSVGProps) {
+  const isDraggingRef = useRef(false);
   const getPos = (p: Position) => CIRCLE_POSITIONS.find((c) => c.position === p)!;
 
   const topTri = [getPos('top'), getPos('middleLeft'), getPos('middleRight')];
@@ -220,7 +222,13 @@ export default function TriangleSVG({
         return (
           <g
             key={position}
-            onClick={() => !locked && onCircleClick(position)}
+            onClick={() => {
+              if (isDraggingRef.current) {
+                isDraggingRef.current = false;
+                return;
+              }
+              if (!locked) onCircleClick(position);
+            }}
             onTouchStart={(e) => {
               if (!locked && onTouchStartCircleTap) {
                 onTouchStartCircleTap(position, e);
@@ -389,7 +397,8 @@ export default function TriangleSVG({
                 {hasMultiplier && onPeelMultiplierDragStart && onPeelMultiplierTouchStart ? (
                   <div
                     draggable
-                    onDragStart={(e) => onPeelMultiplierDragStart(position, multiplierArr[multiplierArr.length - 1], e)}
+                    onDragStart={(e) => { isDraggingRef.current = true; onPeelMultiplierDragStart(position, multiplierArr[multiplierArr.length - 1], e); }}
+                    onDragEnd={() => { setTimeout(() => { isDraggingRef.current = false; }, 0); }}
                     onTouchStart={(e) => onPeelMultiplierTouchStart(position, multiplierArr[multiplierArr.length - 1], e)}
                     onMouseDown={(e) => onPeelMultiplierMouseDown && onPeelMultiplierMouseDown(position, multiplierArr[multiplierArr.length - 1], e)}
                     style={{ width: '100%', height: '100%', cursor: 'grab' }}
@@ -397,7 +406,8 @@ export default function TriangleSVG({
                 ) : (
                   <div
                     draggable
-                    onDragStart={(e) => onDragStart(position, value, e)}
+                    onDragStart={(e) => { isDraggingRef.current = true; onDragStart(position, value, e); }}
+                    onDragEnd={() => { setTimeout(() => { isDraggingRef.current = false; }, 0); }}
                     onTouchStart={(e) => onTouchStartCircle(position, value, e)}
                     onMouseDown={(e) => onMouseDownCircle && onMouseDownCircle(position, value, e)}
                     style={{ width: '100%', height: '100%', cursor: 'grab' }}
@@ -415,7 +425,8 @@ export default function TriangleSVG({
               >
                 <div
                   draggable
-                  onDragStart={(e) => onPeelMultiplierDragStart(position, multiplierArr[multiplierArr.length - 1], e)}
+                  onDragStart={(e) => { isDraggingRef.current = true; onPeelMultiplierDragStart(position, multiplierArr[multiplierArr.length - 1], e); }}
+                  onDragEnd={() => { setTimeout(() => { isDraggingRef.current = false; }, 0); }}
                   onTouchStart={(e) => onPeelMultiplierTouchStart(position, multiplierArr[multiplierArr.length - 1], e)}
                   onMouseDown={(e) => onPeelMultiplierMouseDown && onPeelMultiplierMouseDown(position, multiplierArr[multiplierArr.length - 1], e)}
                   style={{ width: '100%', height: '100%', cursor: 'grab' }}
