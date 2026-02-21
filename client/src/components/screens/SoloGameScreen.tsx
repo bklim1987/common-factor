@@ -1,5 +1,5 @@
 import { useState, useRef, useMemo, useCallback } from 'react';
-import { Send, RefreshCw } from 'lucide-react';
+import { Send, RefreshCw, Home } from 'lucide-react';
 import type { SoloGameState, Position, PuzzleNumber, Placements, MultiplierCard, Difficulty } from '../../types/game';
 import TriangleSVG from '../game/TriangleSVG';
 import NumberPool from '../game/NumberPool';
@@ -26,6 +26,7 @@ interface SoloGameScreenProps {
   onPlaceMultiplier: (position: Position, card: MultiplierCard) => void;
   onRemoveMultiplier: (position: Position) => void;
   onPeelMultiplier: (position: Position) => MultiplierCard | null;
+  onHome?: () => void;
 }
 
 export default function SoloGameScreen({
@@ -36,6 +37,7 @@ export default function SoloGameScreen({
   onPlaceMultiplier,
   onRemoveMultiplier,
   onPeelMultiplier,
+  onHome,
 }: SoloGameScreenProps) {
   const { puzzle, placements, multiplierPlacements, currentRound, roundStartTime, phase, roundResults, difficulty } = state;
 
@@ -222,6 +224,16 @@ export default function SoloGameScreen({
     >
       <div className="flex items-center justify-between py-3 px-4 bg-slate-800/80 border-b border-slate-700/50 shadow-sm">
         <div className="flex items-center gap-2">
+          {onHome && (
+            <button
+              onClick={onHome}
+              className="text-slate-500 hover:text-slate-300 transition-colors p-1 mr-1"
+              data-testid="button-home"
+              title="返回首页"
+            >
+              <Home size={16} />
+            </button>
+          )}
           <span className="text-blue-400 font-bold text-base">{state.playerName}</span>
           <span className="text-slate-400 text-xs bg-slate-700/50 px-2 py-0.5 rounded-full">
             Training

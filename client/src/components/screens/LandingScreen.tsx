@@ -64,19 +64,21 @@ function BasicRulesModal({ onClose }: { onClose: () => void }) {
           <div>
             <p className="text-teal-400 font-semibold mb-2">操作方式</p>
             <ul className="space-y-1.5 text-slate-300">
-              <li className="flex items-start gap-2"><span className="text-teal-500 mt-0.5">•</span>从底部数字池<span className="text-white font-medium">拖拽</span>到圆圈</li>
-              <li className="flex items-start gap-2"><span className="text-teal-500 mt-0.5">•</span><span className="text-white font-medium">点击</span>圆圈后再点击数字</li>
-              <li className="flex items-start gap-2"><span className="text-teal-500 mt-0.5">•</span>使用圆圈旁的<span className="text-white font-medium">上下箭头</span>切换数字</li>
+              <li className="flex items-start gap-2"><span className="text-teal-500 mt-0.5">•</span>从底部数字池<span className="text-white font-medium">拖拽</span>数字到圆圈放置</li>
+              <li className="flex items-start gap-2"><span className="text-teal-500 mt-0.5">•</span><span className="text-white font-medium">点击</span>数字池中的数字，再点击目标圆圈放置</li>
+              <li className="flex items-start gap-2"><span className="text-teal-500 mt-0.5">•</span>圆圈间可<span className="text-white font-medium">互相拖拽</span>交换位置</li>
+              <li className="flex items-start gap-2"><span className="text-teal-500 mt-0.5">•</span>使用圆圈旁的<span className="text-white font-medium">上下箭头</span>快速切换数字</li>
+              <li className="flex items-start gap-2"><span className="text-teal-500 mt-0.5">•</span>点击已放置数字的圆圈可将数字<span className="text-white font-medium">退回数字池</span></li>
             </ul>
           </div>
 
           <div>
             <p className="text-teal-400 font-semibold mb-2">对战计分</p>
-            <p>答对后按提交，对手将获得额外 30 秒缓冲。双方均答对时，<span className="text-white font-medium">用时更短者获胜</span>；若只有一方答对，则该方获胜。</p>
+            <p>答对后按提交，对手将获得额外 <span className="text-white font-medium">30 秒</span>缓冲。双方均答对时，<span className="text-white font-medium">用时更短者获胜</span>；若只有一方答对，则该方获胜。</p>
           </div>
 
           <div className="bg-slate-700/40 rounded-xl p-3 text-xs text-slate-400">
-            每位玩家获得不同的题目，请勿偷看对方屏幕！
+            对战模式中，每位玩家获得不同的题目，请勿偷看对方屏幕！
           </div>
         </div>
       </div>
@@ -165,15 +167,16 @@ function AdvancedRulesModal({ onClose }: { onClose: () => void }) {
           <div>
             <p className="text-amber-400 font-semibold mb-2">操作方式</p>
             <ul className="space-y-1.5 text-slate-300">
-              <li className="flex items-start gap-2"><span className="text-amber-500 mt-0.5">•</span>数字操作与基础模式相同</li>
+              <li className="flex items-start gap-2"><span className="text-amber-500 mt-0.5">•</span>数字操作与基础模式相同（拖拽、点击、箭头切换）</li>
               <li className="flex items-start gap-2"><span className="text-amber-500 mt-0.5">•</span>将<span className="text-white font-medium">乘数卡拖拽或点击</span>放置到圆圈上叠加</li>
-              <li className="flex items-start gap-2"><span className="text-amber-500 mt-0.5">•</span>再次点击圆圈可移除乘数卡</li>
+              <li className="flex items-start gap-2"><span className="text-amber-500 mt-0.5">•</span>点击圆圈右上角的 <span className="text-white font-medium">× 按钮</span>移除乘数卡</li>
+              <li className="flex items-start gap-2"><span className="text-amber-500 mt-0.5">•</span>可将已放置的乘数卡<span className="text-white font-medium">拖拽到其他圆圈</span>重新定位</li>
               <li className="flex items-start gap-2"><span className="text-amber-500 mt-0.5">•</span>当数字池还有 <span className="text-white font-medium">1</span> 时，可将乘数卡直接放置到空圆圈，系统会自动填入 1</li>
             </ul>
           </div>
 
           <div className="bg-slate-700/40 rounded-xl p-3 text-xs text-slate-400">
-            每位玩家获得不同的题目，请勿偷看对方屏幕！
+            对战模式中，每位玩家获得不同的题目，请勿偷看对方屏幕！
           </div>
         </div>
       </div>

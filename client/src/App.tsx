@@ -95,6 +95,7 @@ function App() {
             onPlaceMultiplier={solo.placeMultiplier}
             onRemoveMultiplier={solo.removeMultiplier}
             onPeelMultiplier={solo.peelMultiplier}
+            onHome={handleResetToMenu}
           />
         );
 
@@ -109,6 +110,7 @@ function App() {
               onPlaceMultiplier={solo.placeMultiplier}
               onRemoveMultiplier={solo.removeMultiplier}
               onPeelMultiplier={solo.peelMultiplier}
+              onHome={handleResetToMenu}
             />
             <SoloCorrectScreen
               state={soloState}
@@ -130,6 +132,7 @@ function App() {
               onPlaceMultiplier={solo.placeMultiplier}
               onRemoveMultiplier={solo.removeMultiplier}
               onPeelMultiplier={solo.peelMultiplier}
+              onHome={handleResetToMenu}
             />
             <SoloCorrectScreen
               state={soloState}
@@ -180,6 +183,7 @@ function App() {
           onPlaceMultiplier={versus.placeMultiplier}
           onRemoveMultiplier={versus.removeMultiplier}
           onPeelMultiplier={versus.peelMultiplier}
+          onHome={handleResetToMenu}
         />
       );
 
@@ -194,6 +198,7 @@ function App() {
             onPlaceMultiplier={versus.placeMultiplier}
             onRemoveMultiplier={versus.removeMultiplier}
             onPeelMultiplier={versus.peelMultiplier}
+            onHome={handleResetToMenu}
           />
           <RoundResultScreen
             state={versusState}

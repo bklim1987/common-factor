@@ -1,3 +1,4 @@
+import { Home } from 'lucide-react';
 import type { GameState, Position, PuzzleNumber, MultiplierCard } from '../../types/game';
 import PlayerBoard from '../game/PlayerBoard';
 
@@ -9,6 +10,7 @@ interface GameScreenProps {
   onPlaceMultiplier: (player: 'player1' | 'player2', position: Position, card: MultiplierCard) => void;
   onRemoveMultiplier: (player: 'player1' | 'player2', position: Position) => void;
   onPeelMultiplier: (player: 'player1' | 'player2', position: Position) => MultiplierCard | null;
+  onHome?: () => void;
 }
 
 export default function GameScreen({
@@ -19,6 +21,7 @@ export default function GameScreen({
   onPlaceMultiplier,
   onRemoveMultiplier,
   onPeelMultiplier,
+  onHome,
 }: GameScreenProps) {
   const { player1, player2, player1Puzzle, player2Puzzle, currentRound, totalRounds, roundResults, roundStartTime, opponentDeadline, difficulty } = state;
 
@@ -33,20 +36,33 @@ export default function GameScreen({
 
   return (
     <div className="h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex flex-col overflow-hidden" onContextMenu={(e) => e.preventDefault()}>
-      <div className="flex items-center justify-center gap-4 py-2 px-4 bg-slate-800/80 border-b border-slate-700/50 shadow-sm">
-        {totalRounds > 1 && (
-          <span className="text-white font-bold text-lg tabular-nums">
-            {p1Score} - {p2Score}
+      <div className="flex items-center justify-between py-2 px-4 bg-slate-800/80 border-b border-slate-700/50 shadow-sm">
+        {onHome ? (
+          <button
+            onClick={onHome}
+            className="text-slate-500 hover:text-slate-300 transition-colors p-1"
+            data-testid="button-home"
+            title="返回首页"
+          >
+            <Home size={16} />
+          </button>
+        ) : <div className="w-6" />}
+        <div className="flex items-center gap-4">
+          {totalRounds > 1 && (
+            <span className="text-white font-bold text-lg tabular-nums">
+              {p1Score} - {p2Score}
+            </span>
+          )}
+          <span className="text-slate-300 text-sm">
+            Round {currentRound}/{totalRounds}
           </span>
-        )}
-        <span className="text-slate-300 text-sm">
-          Round {currentRound}/{totalRounds}
-        </span>
-        {isAdvanced && (
-          <span className="text-amber-400 text-xs bg-amber-900/30 px-2 py-0.5 rounded-full font-medium border border-amber-700/40">
-            Advanced
-          </span>
-        )}
+          {isAdvanced && (
+            <span className="text-amber-400 text-xs bg-amber-900/30 px-2 py-0.5 rounded-full font-medium border border-amber-700/40">
+              Advanced
+            </span>
+          )}
+        </div>
+        <div className="w-6" />
       </div>
 
       <div className="flex-1 flex overflow-hidden">
