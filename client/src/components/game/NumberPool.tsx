@@ -61,6 +61,19 @@ export default function NumberPool({
               if (!locked && !used) {
                 e.dataTransfer.setData('number', String(num));
                 e.dataTransfer.setData('source', 'pool');
+                const ghost = document.createElement('div');
+                ghost.style.cssText = `
+                  position: fixed; top: -1000px; left: -1000px;
+                  width: 56px; height: 56px; border-radius: 50%;
+                  display: flex; align-items: center; justify-content: center;
+                  background-color: ${accentColor};
+                  color: #ffffff; font-weight: bold; font-size: 20px;
+                  opacity: 0.85; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                `;
+                ghost.textContent = String(num);
+                document.body.appendChild(ghost);
+                e.dataTransfer.setDragImage(ghost, 28, 28);
+                requestAnimationFrame(() => document.body.removeChild(ghost));
                 onDragStart(num, e);
               }
             }}

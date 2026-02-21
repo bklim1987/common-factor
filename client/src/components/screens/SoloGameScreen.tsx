@@ -171,12 +171,40 @@ export default function SoloGameScreen({
     e.dataTransfer.setData('number', String(_num));
     e.dataTransfer.setData('source', 'circle');
     e.dataTransfer.setData('sourcePosition', position);
+    const ghost = document.createElement('div');
+    ghost.style.cssText = `
+      position: fixed; top: -1000px; left: -1000px;
+      width: 56px; height: 56px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background-color: ${accentColor};
+      color: #ffffff; font-weight: bold; font-size: 20px;
+      opacity: 0.85; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    `;
+    ghost.textContent = String(_num);
+    document.body.appendChild(ghost);
+    e.dataTransfer.setDragImage(ghost, 28, 28);
+    requestAnimationFrame(() => document.body.removeChild(ghost));
   };
 
   const handlePeelMultiplierDragStart = (position: Position, card: MultiplierCard, e: React.DragEvent) => {
     e.dataTransfer.setData('multiplier', String(card));
     e.dataTransfer.setData('source', 'circle-multiplier-peel');
     e.dataTransfer.setData('sourcePosition', position);
+    const ghost = document.createElement('div');
+    ghost.style.cssText = `
+      position: fixed; top: -1000px; left: -1000px;
+      width: 48px; height: 48px;
+      display: flex; align-items: center; justify-content: center;
+      background-color: ${accentColor}80;
+      border: 2px solid ${accentColor};
+      color: #ffffff; font-weight: bold; font-size: 14px;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      opacity: 0.9;
+    `;
+    ghost.textContent = `×${card}`;
+    document.body.appendChild(ghost);
+    e.dataTransfer.setDragImage(ghost, 24, 24);
+    requestAnimationFrame(() => document.body.removeChild(ghost));
   };
 
   const handleEmptySpaceDrop = (e: React.DragEvent) => {
