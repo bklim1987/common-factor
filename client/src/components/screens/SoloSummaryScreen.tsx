@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { BarChart3, Clock, RotateCcw, Save, Check, Trophy, Hash } from 'lucide-react';
+import { BarChart3, Clock, RotateCcw, Save, Check, Trophy, Hash, Trash2 } from 'lucide-react';
 import type { SoloGameState, SoloScoreRecord, Difficulty } from '../../types/game';
 
 const LOCAL_STORAGE_KEY = 'triangle-duel-solo-scores';
@@ -81,10 +81,27 @@ export default function SoloSummaryScreen({
     ? roundResults.reduce((best, r) => r.timeMs < best.timeMs ? r : best)
     : null;
 
-  const basicHistory = allHistory.filter((r) => !r.difficulty || r.difficulty === 'basic');
-  const advancedHistory = allHistory.filter((r) => r.difficulty === 'advanced');
+  const basicHistory = allHistory
+    .filter((r) => !r.difficulty || r.difficulty === 'basic')
+    .sort((a, b) => a.averageTimeMs - b.averageTimeMs);
+  const advancedHistory = allHistory
+    .filter((r) => r.difficulty === 'advanced')
+    .sort((a, b) => a.averageTimeMs - b.averageTimeMs);
   const filteredHistory = historyTab === 'basic' ? basicHistory : advancedHistory;
   const hasAnyHistory = basicHistory.length > 0 || advancedHistory.length > 0;
+
+  const [confirmClear, setConfirmClear] = useState(false);
+
+  const handleClearAll = () => {
+    if (!confirmClear) {
+      setConfirmClear(true);
+      return;
+    }
+    localStorage.removeItem(LOCAL_STORAGE_KEY);
+    setAllHistory([]);
+    setShowHistory(false);
+    setConfirmClear(false);
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center p-4">
@@ -253,26 +270,53 @@ export default function SoloSummaryScreen({
                     暂无{historyTab === 'basic' ? '基础' : '进阶'}模式记录
                   </div>
                 ) : (
-                  <div className="bg-white/5 rounded-xl border border-white/10 overflow-hidden max-h-60 overflow-y-auto">
-                    {filteredHistory.map((record) => (
+                  <div className="bg-white/5 rounded-xl border border-white/10 overflow-hidden max-h-72 overflow-y-auto">
+                    {filteredHistory.map((record, idx) => (
                       <div
                         key={record.id}
                         className="px-4 py-3 border-b border-white/5 last:border-0"
                       >
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-white font-medium text-sm">
-                            {record.playerName}
-                          </span>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <div className="flex items-center gap-2">
+                            <span className={`text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center ${
+                              idx === 0 ? 'bg-amber-500/30 text-amber-400' :
+                              idx === 1 ? 'bg-slate-400/30 text-slate-300' :
+                              idx === 2 ? 'bg-orange-600/30 text-orange-400' :
+                              'bg-white/5 text-slate-500'
+                            }`}>
+                              {idx + 1}
+                            </span>
+                            <span className="text-white font-medium text-sm">
+                              {record.playerName}
+                            </span>
+                          </div>
                           <span className="text-slate-500 text-xs">{record.date}</span>
                         </div>
-                        <div className="flex items-center gap-3 text-xs text-slate-400">
-                          <span>{record.totalQuestions} 题</span>
-                          <span>平均 {formatTime(record.averageTimeMs)}</span>
-                          <span>总计 {formatTimeLong(record.totalTimeMs)}</span>
+                        <div className="flex items-center gap-3 text-xs ml-7">
+                          <span className="text-amber-400 font-bold text-sm">
+                            平均 {formatTime(record.averageTimeMs)}
+                          </span>
+                          <span className="text-slate-500">{record.totalQuestions} 题</span>
+                          <span className="text-slate-500">总计 {formatTimeLong(record.totalTimeMs)}</span>
                         </div>
                       </div>
                     ))}
                   </div>
+                )}
+
+                {hasAnyHistory && (
+                  <button
+                    onClick={handleClearAll}
+                    data-testid="button-clear-history"
+                    className={`w-full mt-3 flex items-center justify-center gap-1.5 text-xs py-2 transition-colors ${
+                      confirmClear
+                        ? 'text-red-400 font-medium'
+                        : 'text-red-400/60 hover:text-red-400'
+                    }`}
+                  >
+                    <Trash2 size={12} />
+                    {confirmClear ? '确认清空？再点一次' : '清空全部记录'}
+                  </button>
                 )}
               </div>
             )}

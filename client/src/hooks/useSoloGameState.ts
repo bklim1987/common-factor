@@ -253,7 +253,7 @@ export function useSoloGameState() {
 
       if (isCorrect) {
         const roundResult: SoloRoundResult = {
-          roundNumber: prev.currentRound,
+          roundNumber: prev.roundResults.length + 1,
           timeMs,
           attempts,
         };
