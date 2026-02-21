@@ -114,7 +114,6 @@ function App() {
             />
             <SoloCorrectScreen
               state={soloState}
-              countdownSeconds={null}
               onNextQuestion={solo.nextQuestion}
               onShowSummary={solo.showSummary}
             />
@@ -123,24 +122,12 @@ function App() {
 
       case 'nextCountdown':
         return (
-          <>
-            <SoloGameScreen
-              state={soloState}
-              onPlace={solo.placeNumber}
-              onSwap={solo.swapPositions}
-              onSubmit={solo.submitAnswer}
-              onPlaceMultiplier={solo.placeMultiplier}
-              onRemoveMultiplier={solo.removeMultiplier}
-              onPeelMultiplier={solo.peelMultiplier}
-              onHome={handleResetToMenu}
-            />
-            <SoloCorrectScreen
-              state={soloState}
-              countdownSeconds={soloState.countdownSeconds}
-              onNextQuestion={solo.nextQuestion}
-              onShowSummary={solo.showSummary}
-            />
-          </>
+          <SoloCountdownScreen
+            roundNumber={soloState.currentRound + 1}
+            playerName={soloState.playerName}
+            countdownSeconds={soloState.countdownSeconds}
+            onStart={() => {}}
+          />
         );
 
       case 'summary':
