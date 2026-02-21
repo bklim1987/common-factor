@@ -399,6 +399,9 @@ export default function TriangleSVG({
                     draggable
                     onDragStart={(e) => { isDraggingRef.current = true; onPeelMultiplierDragStart(position, multiplierArr[multiplierArr.length - 1], e); }}
                     onDragEnd={() => { setTimeout(() => { isDraggingRef.current = false; }, 0); }}
+                    onDragOver={(e) => { if (!locked) { e.preventDefault(); e.stopPropagation(); onDragOver(position, e); } }}
+                    onDrop={(e) => { if (!locked) { e.preventDefault(); e.stopPropagation(); onDrop(position, e); } }}
+                    onDragLeave={onDragLeave}
                     onTouchStart={(e) => onPeelMultiplierTouchStart(position, multiplierArr[multiplierArr.length - 1], e)}
                     onMouseDown={(e) => onPeelMultiplierMouseDown && onPeelMultiplierMouseDown(position, multiplierArr[multiplierArr.length - 1], e)}
                     style={{ width: '100%', height: '100%', cursor: 'grab' }}
@@ -408,6 +411,9 @@ export default function TriangleSVG({
                     draggable
                     onDragStart={(e) => { isDraggingRef.current = true; onDragStart(position, value, e); }}
                     onDragEnd={() => { setTimeout(() => { isDraggingRef.current = false; }, 0); }}
+                    onDragOver={(e) => { if (!locked) { e.preventDefault(); e.stopPropagation(); onDragOver(position, e); } }}
+                    onDrop={(e) => { if (!locked) { e.preventDefault(); e.stopPropagation(); onDrop(position, e); } }}
+                    onDragLeave={onDragLeave}
                     onTouchStart={(e) => onTouchStartCircle(position, value, e)}
                     onMouseDown={(e) => onMouseDownCircle && onMouseDownCircle(position, value, e)}
                     style={{ width: '100%', height: '100%', cursor: 'grab' }}
@@ -427,6 +433,9 @@ export default function TriangleSVG({
                   draggable
                   onDragStart={(e) => { isDraggingRef.current = true; onPeelMultiplierDragStart(position, multiplierArr[multiplierArr.length - 1], e); }}
                   onDragEnd={() => { setTimeout(() => { isDraggingRef.current = false; }, 0); }}
+                  onDragOver={(e) => { if (!locked) { e.preventDefault(); e.stopPropagation(); onDragOver(position, e); } }}
+                  onDrop={(e) => { if (!locked) { e.preventDefault(); e.stopPropagation(); onDrop(position, e); } }}
+                  onDragLeave={onDragLeave}
                   onTouchStart={(e) => onPeelMultiplierTouchStart(position, multiplierArr[multiplierArr.length - 1], e)}
                   onMouseDown={(e) => onPeelMultiplierMouseDown && onPeelMultiplierMouseDown(position, multiplierArr[multiplierArr.length - 1], e)}
                   style={{ width: '100%', height: '100%', cursor: 'grab' }}
