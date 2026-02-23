@@ -55,7 +55,7 @@ export default function SoloGameScreen({
   const isWrong = phase === 'wrong';
   const isCorrect = phase === 'correct';
   const isAdvanced = difficulty === 'advanced';
-  const accentColor = '#2563eb';
+  const accentColor = '#9333ea';
 
   const handleCircleClick = useCallback((position: Position) => {
     if (locked) return;
@@ -217,12 +217,12 @@ export default function SoloGameScreen({
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex flex-col overflow-auto"
+      className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 flex flex-col overflow-auto"
       onContextMenu={(e) => e.preventDefault()}
       onDragOver={(e) => !locked && e.preventDefault()}
       onDrop={(e) => !locked && handleEmptySpaceDrop(e)}
     >
-      <div className="flex items-center justify-between py-3 px-4 bg-slate-800/80 border-b border-slate-700/50 shadow-sm">
+      <div className="flex items-center justify-between py-3 px-4 bg-purple-950/80 border-b border-purple-800/30 shadow-sm">
         <div className="flex items-center gap-2">
           {onHome && (
             <button
@@ -234,7 +234,7 @@ export default function SoloGameScreen({
               <Home size={16} />
             </button>
           )}
-          <span className="text-blue-400 font-bold text-base">{state.playerName}</span>
+          <span className="text-purple-400 font-bold text-base">{state.playerName}</span>
           <span className="text-slate-400 text-xs bg-slate-700/50 px-2 py-0.5 rounded-full">
             Training
           </span>
@@ -353,7 +353,14 @@ export default function SoloGameScreen({
         {!isCorrect && (
           <button
             onClick={onSubmit}
+            onTouchEnd={(e) => {
+              if (allFilled) {
+                e.preventDefault();
+                onSubmit();
+              }
+            }}
             disabled={!allFilled}
+            data-testid="button-submit"
             className="flex items-center gap-2 px-8 py-3 rounded-xl text-white font-bold text-base transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105 active:scale-95 mt-2"
             style={{
               backgroundColor: isWrong
