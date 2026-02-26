@@ -262,13 +262,7 @@ export default function TriangleSVG({
                 cy={y}
                 r={CIRCLE_R + 6}
                 fill="none"
-                stroke={
-                  isDragOver
-                    ? '#22c55e'
-                    : canReceiveMultiplier
-                      ? accentColor
-                      : accentColor
-                }
+                stroke={accentColor}
                 strokeWidth="2"
                 strokeOpacity="0.25"
                 filter="url(#circleGlow)"
@@ -281,7 +275,7 @@ export default function TriangleSVG({
               fill={hasMultiplier ? 'url(#circleGradientDark)' : 'url(#circleGradient)'}
               stroke={
                 isDragOver
-                  ? '#22c55e'
+                  ? accentColor
                   : canReceiveMultiplier
                     ? accentColor
                     : isTargetForNumber
