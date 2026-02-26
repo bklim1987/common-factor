@@ -444,7 +444,8 @@ function DragTrail({ trail, accentColor }: { trail: TrailPoint[]; accentColor: s
         const indexFactor = trail.length > 1 ? i / (trail.length - 1) : 1;
         const size = (6 + indexFactor * 10) * ageFactor;
         const opacity = (0.15 + indexFactor * 0.5) * ageFactor;
-        if (size < 1 || opacity < 0.02) return null;
+        const scale = size / 16;
+        if (scale < 0.0625 || opacity < 0.02) return null;
         return (
           <div
             key={i}
@@ -452,12 +453,12 @@ function DragTrail({ trail, accentColor }: { trail: TrailPoint[]; accentColor: s
             style={{
               left: pt.x,
               top: pt.y,
-              width: size,
-              height: size,
-              backgroundColor: accentColor,
+              width: 16,
+              height: 16,
+              background: `radial-gradient(circle, ${accentColor} 0%, transparent 70%)`,
               opacity,
-              transform: 'translate(-50%, -50%)',
-              boxShadow: `0 0 ${Math.round(size * 0.8)}px ${accentColor}${Math.round(opacity * 255).toString(16).padStart(2, '0')}`,
+              transform: `translate(-50%, -50%) scale(${scale})`,
+              willChange: 'transform, opacity',
             }}
           />
         );
