@@ -37,7 +37,7 @@ export default function RoundResultScreen({
               Round {latestResult.roundNumber}
             </h2>
             {latestResult.winner !== 'draw' ? (
-              <div className="flex items-center gap-1.5 text-green-400">
+              <div className="flex items-center gap-1.5 text-blue-400">
                 <Trophy size={15} />
                 <span className="font-semibold text-sm">
                   {latestResult.winner === 'player1' ? player1.name : player2.name} wins!
@@ -133,17 +133,17 @@ function PlayerResultCard({
       <div className="flex items-center gap-1.5">
         {correct ? (
           <>
-            <div className="w-5 h-5 rounded-full bg-green-900/50 flex items-center justify-center">
-              <Check size={12} className="text-green-400" />
+            <div className="w-5 h-5 rounded-full bg-blue-900/50 flex items-center justify-center">
+              <Check size={12} className="text-blue-400" />
             </div>
-            <span className="text-green-400 font-medium text-xs">Correct</span>
+            <span className="text-blue-400 font-medium text-xs">Correct</span>
           </>
         ) : (
           <>
-            <div className="w-5 h-5 rounded-full bg-red-900/50 flex items-center justify-center">
-              <X size={12} className="text-red-400" />
+            <div className="w-5 h-5 rounded-full bg-rose-900/50 flex items-center justify-center">
+              <X size={12} className="text-rose-300" />
             </div>
-            <span className="text-red-400 font-medium text-xs">
+            <span className="text-rose-300 font-medium text-xs">
               {timeMs === null ? 'No sub' : 'Wrong'}
             </span>
           </>

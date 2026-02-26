@@ -30,7 +30,7 @@ export default function MatchResultScreen({
     overallWinner === 'player1'
       ? '#d97706'
       : overallWinner === 'player2'
-        ? '#0d9488'
+        ? '#10b981'
         : '#64748b';
 
   return (
@@ -77,7 +77,7 @@ export default function MatchResultScreen({
                   <th className="py-2" style={{ color: '#d97706' }}>
                     {player1.name}
                   </th>
-                  <th className="py-2" style={{ color: '#0d9488' }}>
+                  <th className="py-2" style={{ color: '#10b981' }}>
                     {player2.name}
                   </th>
                   <th className="py-2 text-right">Winner</th>
@@ -134,7 +134,7 @@ function RoundRow({
     result.winner === 'player1'
       ? '#d97706'
       : result.winner === 'player2'
-        ? '#0d9488'
+        ? '#10b981'
         : '#64748b';
 
   return (
@@ -146,8 +146,8 @@ function RoundRow({
         <span
           className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${
             result.player1Correct
-              ? 'bg-green-500/20 text-green-400'
-              : 'bg-red-500/20 text-red-400'
+              ? 'bg-blue-500/20 text-blue-400'
+              : 'bg-rose-500/20 text-rose-300'
           }`}
         >
           {result.player1Correct ? 'Correct' : 'Wrong'}{' '}
@@ -158,8 +158,8 @@ function RoundRow({
         <span
           className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${
             result.player2Correct
-              ? 'bg-green-500/20 text-green-400'
-              : 'bg-red-500/20 text-red-400'
+              ? 'bg-blue-500/20 text-blue-400'
+              : 'bg-rose-500/20 text-rose-300'
           }`}
         >
           {result.player2Correct ? 'Correct' : 'Wrong'}{' '}
