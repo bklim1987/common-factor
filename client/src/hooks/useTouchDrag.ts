@@ -14,8 +14,9 @@ const HIT_RADIUS = 70;
 const DRAG_THRESHOLD = 8;
 const TAP_TIMEOUT = 200;
 const DRAG_VISUAL_OFFSET_Y = 36;
-const TRAIL_MAX_LENGTH = 8;
-const TRAIL_MIN_DISTANCE = 6;
+const TRAIL_MAX_LENGTH = 14;
+const TRAIL_MIN_DISTANCE = 3;
+const TRAIL_MAX_AGE_MS = 300;
 
 export interface TrailPoint {
   x: number;
@@ -87,6 +88,7 @@ export function useTouchDrag(
   const [drag, setDrag] = useState<TouchDragState | null>(null);
   const [trail, setTrail] = useState<TrailPoint[]>([]);
   const trailRef = useRef<TrailPoint[]>([]);
+  const decayRafRef = useRef<number | null>(null);
   const trackingRef = useRef<Tracking | null>(null);
   const mouseTrackingRef = useRef<MouseTracking | null>(null);
   const tapTrackingRef = useRef<TapTracking | null>(null);
@@ -108,6 +110,24 @@ export function useTouchDrag(
   numberClickRef.current = onNumberClick;
   multiplierClickRef.current = onMultiplierClick;
 
+  const decayTrail = useCallback(() => {
+    const tick = () => {
+      const pts = trailRef.current;
+      const now = Date.now();
+      const filtered = pts.filter(p => now - p.t < TRAIL_MAX_AGE_MS);
+      trailRef.current = filtered;
+      setTrail([...filtered]);
+      if (filtered.length > 0) {
+        decayRafRef.current = requestAnimationFrame(tick);
+      } else {
+        decayRafRef.current = null;
+      }
+    };
+    if (decayRafRef.current == null) {
+      decayRafRef.current = requestAnimationFrame(tick);
+    }
+  }, []);
+
   const pushTrail = useCallback((x: number, y: number) => {
     const pts = trailRef.current;
     const last = pts[pts.length - 1];
@@ -116,9 +136,14 @@ export function useTouchDrag(
     pts.push({ x, y, t: now });
     if (pts.length > TRAIL_MAX_LENGTH) pts.shift();
     setTrail([...pts]);
-  }, []);
+    decayTrail();
+  }, [decayTrail]);
 
   const clearTrail = useCallback(() => {
+    if (decayRafRef.current != null) {
+      cancelAnimationFrame(decayRafRef.current);
+      decayRafRef.current = null;
+    }
     trailRef.current = [];
     setTrail([]);
   }, []);
@@ -491,6 +516,10 @@ export function useTouchDrag(
       document.removeEventListener('touchcancel', onCancel);
       document.removeEventListener('mousemove', onMouseMove);
       document.removeEventListener('mouseup', onMouseUp);
+      if (decayRafRef.current != null) {
+        cancelAnimationFrame(decayRafRef.current);
+        decayRafRef.current = null;
+      }
     };
   }, [getHoveredCircle, pushTrail, clearTrail]);
 

@@ -440,12 +440,16 @@ export default function PlayerBoard({
 
 function DragTrail({ trail, accentColor }: { trail: TrailPoint[]; accentColor: string }) {
   if (trail.length < 2) return null;
+  const now = Date.now();
   return (
     <>
       {trail.map((pt, i) => {
-        const progress = i / (trail.length - 1);
-        const size = 4 + progress * 6;
-        const opacity = 0.1 + progress * 0.35;
+        const age = now - pt.t;
+        const ageFactor = Math.max(0, 1 - age / 300);
+        const indexFactor = trail.length > 1 ? i / (trail.length - 1) : 1;
+        const size = (6 + indexFactor * 10) * ageFactor;
+        const opacity = (0.15 + indexFactor * 0.5) * ageFactor;
+        if (size < 1 || opacity < 0.02) return null;
         return (
           <div
             key={i}
@@ -458,6 +462,7 @@ function DragTrail({ trail, accentColor }: { trail: TrailPoint[]; accentColor: s
               backgroundColor: accentColor,
               opacity,
               transform: 'translate(-50%, -50%)',
+              boxShadow: `0 0 ${Math.round(size * 0.8)}px ${accentColor}${Math.round(opacity * 255).toString(16).padStart(2, '0')}`,
             }}
           />
         );
