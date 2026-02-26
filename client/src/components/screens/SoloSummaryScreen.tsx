@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { BarChart3, Clock, RotateCcw, Save, Check, Trophy, Hash, Trash2 } from 'lucide-react';
+import { BarChart3, Clock, RotateCcw, Save, Check, Trophy, Hash, Trash2, Home } from 'lucide-react';
 import type { SoloGameState, SoloScoreRecord, Difficulty } from '../../types/game';
 
 const LOCAL_STORAGE_KEY = 'triangle-duel-solo-scores';
@@ -223,8 +223,8 @@ export default function SoloSummaryScreen({
             data-testid="button-play-again"
             className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
-            <RotateCcw size={18} />
-            再来一轮
+            <Home size={18} />
+            返回主页
           </button>
         </div>
 
