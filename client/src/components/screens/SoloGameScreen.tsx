@@ -420,7 +420,7 @@ function DragTrail({ trail, accentColor }: { trail: TrailPoint[]; accentColor: s
     <>
       {trail.map((pt, i) => {
         const age = now - pt.t;
-        const ageFactor = Math.max(0, 1 - age / 300);
+        const ageFactor = Math.max(0, 1 - age / 400);
         const indexFactor = trail.length > 1 ? i / (trail.length - 1) : 1;
         const size = (6 + indexFactor * 10) * ageFactor;
         const opacity = (0.15 + indexFactor * 0.5) * ageFactor;

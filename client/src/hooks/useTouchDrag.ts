@@ -16,7 +16,7 @@ const TAP_TIMEOUT = 200;
 const DRAG_VISUAL_OFFSET_Y = 36;
 const TRAIL_MAX_LENGTH = 14;
 const TRAIL_MIN_DISTANCE = 3;
-const TRAIL_MAX_AGE_MS = 300;
+const TRAIL_MAX_AGE_MS = 400;
 
 export interface TrailPoint {
   x: number;
