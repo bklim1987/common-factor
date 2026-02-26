@@ -103,7 +103,7 @@ export default function GameScreen({
             opponentDeadline={opponentDeadline}
             showCountdownBar={showP2CountdownBar}
             locked={player2.submitted}
-            accentColor="#0f766e"
+            accentColor="#10b981"
             isAdvanced={isAdvanced}
             onPlace={(pos, num) => onPlace('player2', pos, num)}
             onSwap={(from, to) => onSwap('player2', from, to)}
