@@ -229,12 +229,12 @@ export default function SoloGameScreen({
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex flex-col overflow-auto"
+      className="min-h-screen bg-gradient-to-br from-purple-950 via-purple-900 to-slate-900 flex flex-col overflow-auto"
       onContextMenu={(e) => e.preventDefault()}
       onDragOver={(e) => !locked && e.preventDefault()}
       onDrop={(e) => !locked && handleEmptySpaceDrop(e)}
     >
-      <div className="flex items-center justify-between py-3 px-4 bg-slate-800/80 border-b border-slate-700/50 shadow-sm">
+      <div className="flex items-center justify-between py-3 px-4 bg-purple-950/80 border-b border-purple-800/50 shadow-sm">
         <div className="flex items-center gap-2">
           {onHome && (
             <button
@@ -247,7 +247,7 @@ export default function SoloGameScreen({
             </button>
           )}
           <span className="text-purple-400 font-bold text-base">{state.playerName}</span>
-          <span className="text-slate-400 text-xs bg-slate-700/50 px-2 py-0.5 rounded-full">
+          <span className="text-purple-300/70 text-xs bg-purple-800/50 px-2 py-0.5 rounded-full">
             Training
           </span>
           {isAdvanced && (
@@ -257,11 +257,11 @@ export default function SoloGameScreen({
           )}
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-slate-300 text-sm font-medium">
+          <span className="text-purple-200 text-sm font-medium">
             Q{currentRound}
           </span>
           {totalCompleted > 0 && (
-            <span className="text-green-400 text-xs bg-green-900/30 px-2 py-0.5 rounded-full font-medium">
+            <span className="text-purple-300 text-xs bg-purple-800/40 px-2 py-0.5 rounded-full font-medium">
               Done: {totalCompleted}
             </span>
           )}
@@ -276,10 +276,10 @@ export default function SoloGameScreen({
       )}
 
       {isCorrect && (
-        <div className="bg-green-900/30 border-b border-green-500/30 px-4 py-3 flex items-center justify-center gap-2">
-          <span className="text-green-400 font-bold text-sm">Correct!</span>
+        <div className="bg-purple-800/30 border-b border-purple-500/30 px-4 py-3 flex items-center justify-center gap-2">
+          <span className="text-purple-300 font-bold text-sm">Correct!</span>
           {state.currentAttempts > 1 && (
-            <span className="text-green-300/70 text-xs">({state.currentAttempts} attempts)</span>
+            <span className="text-purple-300/70 text-xs">({state.currentAttempts} attempts)</span>
           )}
         </div>
       )}
