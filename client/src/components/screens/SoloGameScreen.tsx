@@ -229,7 +229,7 @@ export default function SoloGameScreen({
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-purple-950 via-purple-900 to-slate-900 flex flex-col overflow-auto"
+      className="min-h-screen bg-gradient-to-br from-[#1a0533] via-[#2d1052] to-slate-900 flex flex-col overflow-auto"
       onContextMenu={(e) => e.preventDefault()}
       onDragOver={(e) => !locked && e.preventDefault()}
       onDrop={(e) => !locked && handleEmptySpaceDrop(e)}
