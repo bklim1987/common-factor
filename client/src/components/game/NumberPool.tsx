@@ -77,7 +77,7 @@ export default function NumberPool({
                 onDragStart(num, e);
               }
             }}
-            onClick={() => !locked && !used && onNumberClick(num)}
+            onClick={() => !locked && !used && !onMouseDownNumberTap && onNumberClick(num)}
             onTouchStart={(e) => {
               if (locked || used) return;
               onTouchStartNumber(num, e);

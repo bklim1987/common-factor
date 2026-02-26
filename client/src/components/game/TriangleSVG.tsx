@@ -227,7 +227,7 @@ export default function TriangleSVG({
                 isDraggingRef.current = false;
                 return;
               }
-              if (!locked) onCircleClick(position);
+              if (!locked && !onMouseDownCircleTap) onCircleClick(position);
             }}
             onTouchStart={(e) => {
               if (!locked && onTouchStartCircleTap) {

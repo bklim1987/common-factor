@@ -60,7 +60,7 @@ export default function MultiplierPool({
                 onDragStart(card, e);
               }
             }}
-            onClick={() => !locked && !placed && onMultiplierClick(card)}
+            onClick={() => !locked && !placed && !onMouseDownTap && onMultiplierClick(card)}
             onTouchStart={(e) => {
               if (locked || placed) return;
               onTouchStart(card, e);
