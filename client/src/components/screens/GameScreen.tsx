@@ -79,6 +79,7 @@ export default function GameScreen({
             showCountdownBar={showP1CountdownBar}
             locked={player1.submitted}
             accentColor="#d97706"
+            opponentAccentColor="#10b981"
             isAdvanced={isAdvanced}
             onPlace={(pos, num) => onPlace('player1', pos, num)}
             onSwap={(from, to) => onSwap('player1', from, to)}
@@ -104,6 +105,7 @@ export default function GameScreen({
             showCountdownBar={showP2CountdownBar}
             locked={player2.submitted}
             accentColor="#10b981"
+            opponentAccentColor="#d97706"
             isAdvanced={isAdvanced}
             onPlace={(pos, num) => onPlace('player2', pos, num)}
             onSwap={(from, to) => onSwap('player2', from, to)}

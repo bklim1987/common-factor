@@ -27,6 +27,7 @@ interface TriangleSVGProps {
   dragOverPosition: Position | null;
   locked: boolean;
   accentColor: string;
+  dragOverColor?: string;
   isAdvanced?: boolean;
   canAutoFillOneAt?: (position: Position) => boolean;
   onCircleClick: (position: Position) => void;
@@ -53,6 +54,7 @@ export default function TriangleSVG({
   dragOverPosition,
   locked,
   accentColor,
+  dragOverColor,
   isAdvanced = false,
   canAutoFillOneAt,
   onCircleClick,
@@ -262,7 +264,7 @@ export default function TriangleSVG({
                 cy={y}
                 r={CIRCLE_R + 6}
                 fill="none"
-                stroke={accentColor}
+                stroke={isDragOver ? (dragOverColor || accentColor) : accentColor}
                 strokeWidth="2"
                 strokeOpacity="0.25"
                 filter="url(#circleGlow)"
@@ -275,7 +277,7 @@ export default function TriangleSVG({
               fill={hasMultiplier ? 'url(#circleGradientDark)' : 'url(#circleGradient)'}
               stroke={
                 isDragOver
-                  ? accentColor
+                  ? (dragOverColor || accentColor)
                   : canReceiveMultiplier
                     ? accentColor
                     : isTargetForNumber

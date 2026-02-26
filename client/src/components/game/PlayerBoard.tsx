@@ -42,6 +42,7 @@ interface PlayerBoardProps {
   showCountdownBar: boolean;
   locked: boolean;
   accentColor: string;
+  opponentAccentColor?: string;
   isAdvanced: boolean;
   onPlace: (position: Position, num: PuzzleNumber | null) => void;
   onSwap: (from: Position, to: Position) => void;
@@ -63,6 +64,7 @@ export default function PlayerBoard({
   showCountdownBar,
   locked,
   accentColor,
+  opponentAccentColor,
   isAdvanced,
   onPlace,
   onSwap,
@@ -352,6 +354,7 @@ export default function PlayerBoard({
             dragOverPosition={effectiveDragOver}
             locked={locked}
             accentColor={accentColor}
+            dragOverColor={opponentAccentColor}
             isAdvanced={isAdvanced}
             canAutoFillOneAt={isAdvanced ? canAutoFillOneAt : undefined}
             onCircleClick={handleCircleClick}
