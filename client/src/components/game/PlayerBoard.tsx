@@ -381,14 +381,7 @@ export default function PlayerBoard({
         {!submitted && (
           <button
             onClick={onSubmit}
-            onTouchEnd={(e) => {
-              if (allFilled) {
-                e.preventDefault();
-                onSubmit();
-              }
-            }}
             disabled={!allFilled}
-            data-testid="button-submit"
             className="flex items-center gap-2 px-8 py-3 rounded-xl text-white font-bold text-base transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105 active:scale-95"
             style={{
               backgroundColor: allFilled ? accentColor : '#9ca3af',

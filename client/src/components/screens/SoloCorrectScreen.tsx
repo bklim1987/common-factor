@@ -37,9 +37,9 @@ export default function SoloCorrectScreen({
         </div>
 
         <div className="flex items-center gap-3 mb-4 text-sm">
-          <div className="flex-1 bg-purple-900/40 border border-purple-500/20 rounded-lg px-3 py-2 text-center">
-            <div className="text-purple-400 font-bold text-lg">{state.roundResults.length}</div>
-            <div className="text-purple-500/70 text-xs">已完成</div>
+          <div className="flex-1 bg-teal-900/40 border border-teal-500/20 rounded-lg px-3 py-2 text-center">
+            <div className="text-teal-400 font-bold text-lg">{state.roundResults.length}</div>
+            <div className="text-teal-500/70 text-xs">已完成</div>
           </div>
           <div className="flex-1 bg-green-900/40 border border-green-500/20 rounded-lg px-3 py-2 text-center">
             <div className="text-green-400 font-bold text-lg">{formatTime(latestResult.timeMs)}</div>
@@ -60,7 +60,7 @@ export default function SoloCorrectScreen({
         <div className="flex gap-3">
           <button
             onClick={onNextQuestion}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
             <ArrowRight size={16} />
             再来一题
