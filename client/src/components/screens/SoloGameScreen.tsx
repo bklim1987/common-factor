@@ -303,6 +303,7 @@ export default function SoloGameScreen({
             dragOverPosition={effectiveDragOver}
             locked={locked}
             accentColor={accentColor}
+            dragOverColor="#d97706"
             isAdvanced={isAdvanced}
             canAutoFillOneAt={isAdvanced ? canAutoFillOneAt : undefined}
             onCircleClick={handleCircleClick}
