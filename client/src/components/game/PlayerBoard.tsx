@@ -7,6 +7,7 @@ import MultiplierPool from './MultiplierPool';
 import Timer, { CountdownBar } from './Timer';
 import CycleButtons from './CycleButtons';
 import { useTouchDrag } from '../../hooks/useTouchDrag';
+import type { TrailPoint } from '../../hooks/useTouchDrag';
 
 const BASIC_POOL: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
 const ADVANCED_POOL: PuzzleNumber[] = [1, 1, 5, 7, 11, 13];
@@ -128,6 +129,7 @@ export default function PlayerBoard({
 
   const {
     touchDrag,
+    dragTrail,
     startTracking,
     startTrackingMultiplier,
     startTrackingPeelMultiplier,
@@ -381,6 +383,12 @@ export default function PlayerBoard({
         {!submitted && (
           <button
             onClick={onSubmit}
+            onTouchEnd={(e) => {
+              if (allFilled) {
+                e.preventDefault();
+                onSubmit();
+              }
+            }}
             disabled={!allFilled}
             className="flex items-center gap-2 px-8 py-3 rounded-xl text-white font-bold text-base transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105 active:scale-95"
             style={{
@@ -392,6 +400,8 @@ export default function PlayerBoard({
           </button>
         )}
       </div>
+
+      <DragTrail trail={dragTrail} accentColor={accentColor} />
 
       {touchDrag && (
         <div
@@ -425,6 +435,34 @@ export default function PlayerBoard({
         </div>
       )}
     </div>
+  );
+}
+
+function DragTrail({ trail, accentColor }: { trail: TrailPoint[]; accentColor: string }) {
+  if (trail.length < 2) return null;
+  return (
+    <>
+      {trail.map((pt, i) => {
+        const progress = i / (trail.length - 1);
+        const size = 4 + progress * 6;
+        const opacity = 0.1 + progress * 0.35;
+        return (
+          <div
+            key={i}
+            className="fixed pointer-events-none z-40 rounded-full"
+            style={{
+              left: pt.x,
+              top: pt.y,
+              width: size,
+              height: size,
+              backgroundColor: accentColor,
+              opacity,
+              transform: 'translate(-50%, -50%)',
+            }}
+          />
+        );
+      })}
+    </>
   );
 }
 

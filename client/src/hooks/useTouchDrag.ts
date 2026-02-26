@@ -14,6 +14,14 @@ const HIT_RADIUS = 70;
 const DRAG_THRESHOLD = 8;
 const TAP_TIMEOUT = 200;
 const DRAG_VISUAL_OFFSET_Y = 36;
+const TRAIL_MAX_LENGTH = 8;
+const TRAIL_MIN_DISTANCE = 6;
+
+export interface TrailPoint {
+  x: number;
+  y: number;
+  t: number;
+}
 
 export interface TouchDragState {
   number: PuzzleNumber | MultiplierCard;
@@ -77,6 +85,8 @@ export function useTouchDrag(
   onMultiplierClick?: (card: MultiplierCard) => void,
 ) {
   const [drag, setDrag] = useState<TouchDragState | null>(null);
+  const [trail, setTrail] = useState<TrailPoint[]>([]);
+  const trailRef = useRef<TrailPoint[]>([]);
   const trackingRef = useRef<Tracking | null>(null);
   const mouseTrackingRef = useRef<MouseTracking | null>(null);
   const tapTrackingRef = useRef<TapTracking | null>(null);
@@ -97,6 +107,21 @@ export function useTouchDrag(
   circleClickRef.current = onCircleClick;
   numberClickRef.current = onNumberClick;
   multiplierClickRef.current = onMultiplierClick;
+
+  const pushTrail = useCallback((x: number, y: number) => {
+    const pts = trailRef.current;
+    const last = pts[pts.length - 1];
+    if (last && Math.hypot(x - last.x, y - last.y) < TRAIL_MIN_DISTANCE) return;
+    const now = Date.now();
+    pts.push({ x, y, t: now });
+    if (pts.length > TRAIL_MAX_LENGTH) pts.shift();
+    setTrail([...pts]);
+  }, []);
+
+  const clearTrail = useCallback(() => {
+    trailRef.current = [];
+    setTrail([]);
+  }, []);
 
   const toSvgCoords = useCallback((clientX: number, clientY: number, offsetY = 0) => {
     const container = svgContainerRef.current;
@@ -299,6 +324,7 @@ export function useTouchDrag(
             t.active = true;
           }
           e.preventDefault();
+          pushTrail(touch.clientX, touch.clientY - DRAG_VISUAL_OFFSET_Y);
           setDrag({
             number: t.number,
             source: t.source,
@@ -359,6 +385,7 @@ export function useTouchDrag(
           }
           trackingRef.current = null;
           setDrag(null);
+          clearTrail();
         }
       }
     };
@@ -371,6 +398,7 @@ export function useTouchDrag(
         }
         if (trackingRef.current?.touchId === touch.identifier) {
           trackingRef.current = null;
+          clearTrail();
           setDrag(null);
         }
       }
@@ -391,6 +419,7 @@ export function useTouchDrag(
           m.active = true;
         }
         e.preventDefault();
+        pushTrail(e.clientX, e.clientY - DRAG_VISUAL_OFFSET_Y);
         setDrag({
           number: m.number,
           source: m.source,
@@ -447,6 +476,7 @@ export function useTouchDrag(
         }
         mouseTrackingRef.current = null;
         setDrag(null);
+        clearTrail();
       }
     };
 
@@ -462,10 +492,11 @@ export function useTouchDrag(
       document.removeEventListener('mousemove', onMouseMove);
       document.removeEventListener('mouseup', onMouseUp);
     };
-  }, [getHoveredCircle]);
+  }, [getHoveredCircle, pushTrail, clearTrail]);
 
   return {
     touchDrag: drag,
+    dragTrail: trail,
     startTracking,
     startTrackingMultiplier,
     startTrackingPeelMultiplier,

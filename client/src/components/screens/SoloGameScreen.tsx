@@ -7,6 +7,7 @@ import MultiplierPool from '../game/MultiplierPool';
 import Timer from '../game/Timer';
 import CycleButtons from '../game/CycleButtons';
 import { useTouchDrag } from '../../hooks/useTouchDrag';
+import type { TrailPoint } from '../../hooks/useTouchDrag';
 
 const BASIC_POOL: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
 const ADVANCED_POOL: PuzzleNumber[] = [1, 1, 5, 7, 11, 13];
@@ -55,7 +56,7 @@ export default function SoloGameScreen({
   const isWrong = phase === 'wrong';
   const isCorrect = phase === 'correct';
   const isAdvanced = difficulty === 'advanced';
-  const accentColor = '#2563eb';
+  const accentColor = '#7c3aed';
 
   const handleCircleClick = useCallback((position: Position) => {
     if (locked) return;
@@ -104,7 +105,7 @@ export default function SoloGameScreen({
     setActiveNumber(null);
   }, [locked, activeMultiplier]);
 
-  const { touchDrag, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier, startTapTracking } = useTouchDrag(
+  const { touchDrag, dragTrail, startTracking, startTrackingMultiplier, startTrackingPeelMultiplier, startTapTracking } = useTouchDrag(
     svgContainerRef,
     onPlace,
     onSwap,
@@ -234,7 +235,7 @@ export default function SoloGameScreen({
               <Home size={16} />
             </button>
           )}
-          <span className="text-blue-400 font-bold text-base">{state.playerName}</span>
+          <span className="text-purple-400 font-bold text-base">{state.playerName}</span>
           <span className="text-slate-400 text-xs bg-slate-700/50 px-2 py-0.5 rounded-full">
             Training
           </span>
@@ -376,6 +377,8 @@ export default function SoloGameScreen({
         )}
       </div>
 
+      <DragTrail trail={dragTrail} accentColor={accentColor} />
+
       {touchDrag && (
         <div
           className="fixed pointer-events-none z-50"
@@ -407,6 +410,34 @@ export default function SoloGameScreen({
         </div>
       )}
     </div>
+  );
+}
+
+function DragTrail({ trail, accentColor }: { trail: TrailPoint[]; accentColor: string }) {
+  if (trail.length < 2) return null;
+  return (
+    <>
+      {trail.map((pt, i) => {
+        const progress = i / (trail.length - 1);
+        const size = 4 + progress * 6;
+        const opacity = 0.1 + progress * 0.35;
+        return (
+          <div
+            key={i}
+            className="fixed pointer-events-none z-40 rounded-full"
+            style={{
+              left: pt.x,
+              top: pt.y,
+              width: size,
+              height: size,
+              backgroundColor: accentColor,
+              opacity,
+              transform: 'translate(-50%, -50%)',
+            }}
+          />
+        );
+      })}
+    </>
   );
 }
 
