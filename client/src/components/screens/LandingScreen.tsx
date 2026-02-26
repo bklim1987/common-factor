@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Swords, Users, X, User, Dumbbell, HelpCircle } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { Swords, Users, X, User, Dumbbell, HelpCircle, Maximize2, Minimize2 } from "lucide-react";
 import type { GameMode, Difficulty } from "../../types/game";
 import logoImage from "../../assets/Gemini_Generated_Image_7e1eds7e1eds7e1e-removebg-preview.png";
 
@@ -294,6 +294,24 @@ export default function LandingScreen({
   const [showRules, setShowRules] = useState<"basic" | "advanced" | null>(null);
   const [tab, setTab] = useState<"versus" | "solo">("versus");
   const [difficulty, setDifficulty] = useState<Difficulty>("basic");
+  const [isFullscreen, setIsFullscreen] = useState(() =>
+    typeof document !== "undefined" && !!document.fullscreenElement
+  );
+
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  const toggleFullscreen = useCallback(() => {
+    if (!document.fullscreenEnabled) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    } else {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+  }, []);
 
   const handleDifficultyClick = (d: Difficulty) => setDifficulty(d);
 
@@ -313,7 +331,14 @@ export default function LandingScreen({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4 relative">
+      <button
+        data-testid="button-fullscreen"
+        onClick={toggleFullscreen}
+        className="absolute top-4 right-4 w-9 h-9 flex items-center justify-center rounded-lg bg-slate-700/60 hover:bg-slate-600/80 text-slate-400 hover:text-white transition-all border border-slate-600/50"
+      >
+        {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+      </button>
       <div className="max-w-lg w-full">
         <div className="text-center mb-6">
           <div className="inline-flex items-center justify-center w-28 h-28 rounded-xl mb-3 ">

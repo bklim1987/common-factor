@@ -1,4 +1,4 @@
-import { Check, ArrowRight, BarChart3 } from 'lucide-react';
+import { Check, ArrowRight, BarChart3, Clock, Target, TrendingUp } from 'lucide-react';
 import type { SoloGameState } from '../../types/game';
 
 interface SoloCorrectScreenProps {
@@ -20,56 +20,52 @@ export default function SoloCorrectScreen({
     return `${secs}s`;
   };
 
+  const avgTime = Math.round(
+    state.roundResults.reduce((acc, r) => acc + r.timeMs, 0) / state.roundResults.length
+  );
+
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center pointer-events-none">
-      <div className="pointer-events-auto w-full max-w-md bg-slate-800/95 backdrop-blur-md rounded-t-2xl shadow-[0_-4px_30px_rgba(0,0,0,0.4)] border-t border-slate-700 px-5 py-5 animate-slide-up">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-green-900/50 border border-green-500/30 flex items-center justify-center">
-            <Check size={20} className="text-green-400" />
+      <div className="pointer-events-auto w-full max-w-md bg-slate-800/95 backdrop-blur-md border-t border-slate-700 px-4 py-3 animate-slide-up">
+        <div className="flex items-center gap-3 mb-2.5">
+          <div className="w-7 h-7 rounded-full bg-green-900/50 border border-green-500/30 flex items-center justify-center flex-shrink-0">
+            <Check size={14} className="text-green-400" />
           </div>
-          <div>
-            <h2 className="text-lg font-bold text-slate-100">回答正确！</h2>
-            <p className="text-sm text-slate-400">
-              用时 {formatTime(latestResult.timeMs)}
-              {latestResult.attempts > 1 && ` · ${latestResult.attempts} 次尝试`}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3 mb-4 text-sm">
-          <div className="flex-1 bg-teal-900/40 border border-teal-500/20 rounded-lg px-3 py-2 text-center">
-            <div className="text-teal-400 font-bold text-lg">{state.roundResults.length}</div>
-            <div className="text-teal-500/70 text-xs">已完成</div>
-          </div>
-          <div className="flex-1 bg-green-900/40 border border-green-500/20 rounded-lg px-3 py-2 text-center">
-            <div className="text-green-400 font-bold text-lg">{formatTime(latestResult.timeMs)}</div>
-            <div className="text-green-500/70 text-xs">本题用时</div>
-          </div>
-          <div className="flex-1 bg-amber-900/40 border border-amber-500/20 rounded-lg px-3 py-2 text-center">
-            <div className="text-amber-400 font-bold text-lg">
-              {formatTime(
-                Math.round(
-                  state.roundResults.reduce((acc, r) => acc + r.timeMs, 0) / state.roundResults.length
-                )
-              )}
-            </div>
-            <div className="text-amber-500/70 text-xs">平均用时</div>
+          <span className="text-sm font-bold text-green-400">回答正确！</span>
+          <div className="flex items-center gap-3 ml-auto text-xs text-slate-400">
+            <span className="flex items-center gap-1">
+              <Target size={11} />
+              {state.roundResults.length} 题
+            </span>
+            <span className="flex items-center gap-1">
+              <Clock size={11} />
+              {formatTime(latestResult.timeMs)}
+              {latestResult.attempts > 1 && ` (${latestResult.attempts}次)`}
+            </span>
+            <span className="flex items-center gap-1">
+              <TrendingUp size={11} />
+              均 {formatTime(avgTime)}
+            </span>
           </div>
         </div>
 
-        <div className="flex gap-3">
+        <div className="flex gap-2">
           <button
+            data-testid="button-next-question"
             onClick={onNextQuestion}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
+            onTouchEnd={(e) => { e.preventDefault(); onNextQuestion(); }}
+            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm rounded-lg transition-all active:scale-[0.98]"
           >
-            <ArrowRight size={16} />
+            <ArrowRight size={14} />
             再来一题
           </button>
           <button
+            data-testid="button-show-summary"
             onClick={onShowSummary}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-sm rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98] border border-slate-600"
+            onTouchEnd={(e) => { e.preventDefault(); onShowSummary(); }}
+            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-sm rounded-lg transition-all active:scale-[0.98] border border-slate-600"
           >
-            <BarChart3 size={16} />
+            <BarChart3 size={14} />
             总结成绩
           </button>
         </div>

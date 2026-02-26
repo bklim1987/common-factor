@@ -4,6 +4,11 @@
 A two-player competitive triangle puzzle game with Best-of-1 and Best-of-3 modes, plus solo training mode. Players place numbers in a triangle to match target products. The game supports anonymous access without authentication.
 
 ## Recent Changes
+- 2026-02-26: Added fullscreen toggle button to landing page (top-right corner, Fullscreen API)
+- 2026-02-26: Redesigned SoloCorrectScreen to compact bottom bar (game board stays visible)
+- 2026-02-26: Dark theme for RoundResultScreen (slate-800 background, matching game UI)
+- 2026-02-26: Cross-color drag-over highlight (Player 1 shows P2 color, vice versa)
+- 2026-02-26: Player 2 accent color changed to #10b981 (emerald green)
 - 2026-02-26: Fixed submit button unresponsive in two-player mode (added onTouchEnd handler to bypass blocked click synthesis)
 - 2026-02-26: Changed solo game accent color from blue (#2563eb) to warm purple (#7c3aed)
 - 2026-02-26: Fixed mouse click-to-place double-call bug (onClick vs click tracking conflict in NumberPool/MultiplierPool/TriangleSVG)

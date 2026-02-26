@@ -31,29 +31,29 @@ export default function RoundResultScreen({
   return (
     <div className="fixed inset-x-0 top-1/4 z-50 flex justify-center pointer-events-none">
       <div className="pointer-events-auto flex flex-col items-center gap-3">
-        <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-[0_4px_30px_rgba(0,0,0,0.15)] border border-slate-200 px-5 py-4 animate-slide-down">
+        <div className="bg-slate-800/95 backdrop-blur-md rounded-2xl shadow-[0_4px_30px_rgba(0,0,0,0.4)] border border-slate-700 px-5 py-4 animate-slide-down">
           <div className="flex items-center justify-between gap-4 mb-3">
             <div className="flex items-center gap-3">
-              <h2 className="text-base font-bold text-slate-800">
+              <h2 className="text-base font-bold text-slate-100">
                 Round {latestResult.roundNumber}
               </h2>
               {latestResult.winner !== 'draw' ? (
-                <div className="flex items-center gap-1.5 text-green-600">
+                <div className="flex items-center gap-1.5 text-green-400">
                   <Trophy size={15} />
                   <span className="font-semibold text-sm">
                     {latestResult.winner === 'player1' ? player1.name : player2.name} wins!
                   </span>
                 </div>
               ) : (
-                <span className="text-slate-500 font-medium text-sm">Draw</span>
+                <span className="text-slate-400 font-medium text-sm">Draw</span>
               )}
             </div>
 
             {totalRounds > 1 && (
-              <div className="text-sm font-bold text-slate-700">
+              <div className="text-sm font-bold text-slate-300">
                 <span style={{ color: '#d97706' }}>{p1Wins}</span>
                 {' - '}
-                <span style={{ color: '#0d9488' }}>{p2Wins}</span>
+                <span style={{ color: '#10b981' }}>{p2Wins}</span>
               </div>
             )}
           </div>
@@ -72,7 +72,7 @@ export default function RoundResultScreen({
               correct={latestResult.player2Correct}
               timeMs={latestResult.player2TimeMs}
               isWinner={latestResult.winner === 'player2'}
-              accentColor="#0d9488"
+              accentColor="#10b981"
               formatTime={formatTime}
             />
           </div>
@@ -81,14 +81,16 @@ export default function RoundResultScreen({
         <div className="flex flex-col items-center gap-1.5">
           {hasMoreRounds && !earlyWin ? (
             <button
+              data-testid="button-next-round"
               onClick={onNextRound}
-              className="flex items-center gap-1.5 px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="flex items-center gap-1.5 px-5 py-2.5 bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98] border border-slate-600"
             >
               Next
               <ArrowRight size={16} />
             </button>
           ) : (
             <button
+              data-testid="button-show-match-result"
               onClick={onShowMatchResult}
               className="flex items-center gap-1.5 px-5 py-2.5 bg-gradient-to-r from-amber-500 to-teal-500 hover:from-amber-400 hover:to-teal-400 text-white font-bold text-sm rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
@@ -123,8 +125,8 @@ function PlayerResultCard({
     <div
       className="rounded-lg px-3 py-2.5 border-2 transition-all"
       style={{
-        borderColor: isWinner ? accentColor : '#e2e8f0',
-        backgroundColor: isWinner ? `${accentColor}08` : '#fafafa',
+        borderColor: isWinner ? accentColor : '#334155',
+        backgroundColor: isWinner ? `${accentColor}15` : '#1e293b',
       }}
     >
       <div className="flex items-center justify-between gap-2">
@@ -134,17 +136,17 @@ function PlayerResultCard({
         <div className="flex items-center gap-1.5">
           {correct ? (
             <>
-              <div className="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center">
-                <Check size={12} className="text-green-600" />
+              <div className="w-5 h-5 rounded-full bg-green-900/50 flex items-center justify-center">
+                <Check size={12} className="text-green-400" />
               </div>
-              <span className="text-green-600 font-medium text-xs">Correct</span>
+              <span className="text-green-400 font-medium text-xs">Correct</span>
             </>
           ) : (
             <>
-              <div className="w-5 h-5 rounded-full bg-red-100 flex items-center justify-center">
-                <X size={12} className="text-red-500" />
+              <div className="w-5 h-5 rounded-full bg-red-900/50 flex items-center justify-center">
+                <X size={12} className="text-red-400" />
               </div>
-              <span className="text-red-500 font-medium text-xs">
+              <span className="text-red-400 font-medium text-xs">
                 {timeMs === null ? 'No sub' : 'Wrong'}
               </span>
             </>
