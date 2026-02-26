@@ -89,7 +89,7 @@ export default function GameScreen({
           />
         </div>
 
-        <div className="w-px bg-gradient-to-b from-amber-400 via-slate-600 to-teal-400" />
+        <div className="w-px bg-gradient-to-b from-amber-400 via-slate-600 to-teal-400/80" />
 
         <div className="flex-1 overflow-y-auto">
           <PlayerBoard
@@ -103,7 +103,7 @@ export default function GameScreen({
             opponentDeadline={opponentDeadline}
             showCountdownBar={showP2CountdownBar}
             locked={player2.submitted}
-            accentColor="#0d9488"
+            accentColor="#14b8a6"
             isAdvanced={isAdvanced}
             onPlace={(pos, num) => onPlace('player2', pos, num)}
             onSwap={(from, to) => onSwap('player2', from, to)}

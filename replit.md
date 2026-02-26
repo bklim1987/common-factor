@@ -6,6 +6,8 @@ A two-player competitive triangle puzzle game with Best-of-1 and Best-of-3 modes
 ## Recent Changes
 - 2026-02-26: Fixed submit button unresponsive in two-player mode (added onTouchEnd handler to bypass blocked click synthesis)
 - 2026-02-26: Changed solo game accent color from blue (#2563eb) to warm purple (#7c3aed)
+- 2026-02-26: Fixed solo mode mouse interactions (drag, click-to-place, trail) by wiring mouse event handlers
+- 2026-02-26: Updated Player 2 accent color from #0d9488 to #14b8a6 (brighter teal)
 - 2026-02-26: Added drag trail animation effect (fading dots following dragged numbers/multipliers)
 - 2026-02-21: Restructured index.html to root for Vercel compatibility (Vite root changed from client/ to .)
 - 2026-02-21: Migrated from Bolt/Supabase to Replit fullstack-js architecture with Neon Postgres
