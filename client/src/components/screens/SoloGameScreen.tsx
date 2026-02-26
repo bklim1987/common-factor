@@ -229,7 +229,7 @@ export default function SoloGameScreen({
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-purple-950 via-purple-900 to-slate-900 flex flex-col overflow-auto"
+      className="min-h-screen bg-gradient-to-br from-[#1a0533] via-[#2d1052] to-[#0f172a] flex flex-col overflow-auto"
       onContextMenu={(e) => e.preventDefault()}
       onDragOver={(e) => !locked && e.preventDefault()}
       onDrop={(e) => !locked && handleEmptySpaceDrop(e)}
@@ -239,11 +239,12 @@ export default function SoloGameScreen({
           {onHome && (
             <button
               onClick={onHome}
-              className="text-slate-500 hover:text-slate-300 transition-colors p-1 mr-1"
+              className="text-purple-400/70 hover:text-purple-300 transition-colors p-1 mr-1 flex items-center gap-1 text-xs"
               data-testid="button-home"
               title="返回首页"
             >
-              <Home size={16} />
+              <Home size={14} />
+              <span>回到首页</span>
             </button>
           )}
           <span className="text-purple-400 font-bold text-base">{state.playerName}</span>
