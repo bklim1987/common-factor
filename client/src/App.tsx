@@ -115,7 +115,7 @@ function App() {
             <SoloCorrectScreen
               state={soloState}
               onNextQuestion={solo.nextQuestion}
-              onHome={handleResetToMenu}
+              onShowSummary={solo.showSummary}
             />
           </>
         );

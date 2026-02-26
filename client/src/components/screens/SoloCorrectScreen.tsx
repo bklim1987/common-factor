@@ -1,16 +1,16 @@
-import { Check, ArrowRight, Home, Clock, TrendingUp } from 'lucide-react';
+import { Check, ArrowRight, BarChart3, Clock, TrendingUp } from 'lucide-react';
 import type { SoloGameState } from '../../types/game';
 
 interface SoloCorrectScreenProps {
   state: SoloGameState;
   onNextQuestion: () => void;
-  onHome: () => void;
+  onShowSummary: () => void;
 }
 
 export default function SoloCorrectScreen({
   state,
   onNextQuestion,
-  onHome,
+  onShowSummary,
 }: SoloCorrectScreenProps) {
   const latestResult = state.roundResults[state.roundResults.length - 1];
   if (!latestResult) return null;
@@ -56,13 +56,13 @@ export default function SoloCorrectScreen({
             再来一题
           </button>
           <button
-            data-testid="button-home"
-            onClick={onHome}
-            onTouchEnd={(e) => { e.preventDefault(); onHome(); }}
+            data-testid="button-show-summary"
+            onClick={onShowSummary}
+            onTouchEnd={(e) => { e.preventDefault(); onShowSummary(); }}
             className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-purple-900/80 hover:bg-purple-800/80 text-purple-200 font-bold text-sm rounded-lg transition-all active:scale-[0.98] border border-purple-700/50"
           >
-            <Home size={14} />
-            回到首页
+            <BarChart3 size={14} />
+            总结成绩
           </button>
         </div>
       </div>
