@@ -4,6 +4,8 @@
 A two-player competitive triangle puzzle game with Best-of-1 and Best-of-3 modes, plus solo training mode. Players place numbers in a triangle to match target products. The game supports anonymous access without authentication.
 
 ## Recent Changes
+- 2026-02-27: Added back-button interception (History API pushState) — double-press back to return to menu from any game screen
+- 2026-02-27: Optimized DragTrail performance (transform: scale + radial-gradient instead of width/height + boxShadow)
 - 2026-02-26: Added fullscreen toggle button to landing page (top-right corner, Fullscreen API)
 - 2026-02-26: Redesigned SoloCorrectScreen to compact bottom bar (game board stays visible)
 - 2026-02-26: Dark theme for RoundResultScreen (slate-800 background, matching game UI)
