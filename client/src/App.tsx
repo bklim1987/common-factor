@@ -52,6 +52,7 @@ function App() {
   const backTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const backPendingRef = useRef(false);
   const historyPushedRef = useRef(false);
+  const uiBackRef = useRef(false);
 
   const isInGame = appMode !== 'menu' && !(appMode === 'versus' && versus.state.phase === 'landing');
 
@@ -68,10 +69,20 @@ function App() {
     solo.resetGame();
   }, [versus, solo]);
 
+  const handleHomeClick = useCallback(() => {
+    if (historyPushedRef.current) {
+      uiBackRef.current = true;
+      history.back();
+    } else {
+      handleResetToMenu();
+    }
+  }, [handleResetToMenu]);
+
   useEffect(() => {
     if (!isInGame) {
       backPendingRef.current = false;
       historyPushedRef.current = false;
+      uiBackRef.current = false;
       setShowBackToast(false);
       if (backTimerRef.current) {
         clearTimeout(backTimerRef.current);
@@ -86,6 +97,18 @@ function App() {
     }
 
     const onPopState = () => {
+      if (uiBackRef.current) {
+        uiBackRef.current = false;
+        historyPushedRef.current = false;
+        setShowBackToast(false);
+        if (backTimerRef.current) {
+          clearTimeout(backTimerRef.current);
+          backTimerRef.current = null;
+        }
+        handleResetToMenu();
+        return;
+      }
+
       if (backPendingRef.current) {
         backPendingRef.current = false;
         historyPushedRef.current = false;
@@ -182,7 +205,7 @@ function App() {
             onPlaceMultiplier={solo.placeMultiplier}
             onRemoveMultiplier={solo.removeMultiplier}
             onPeelMultiplier={solo.peelMultiplier}
-            onHome={handleResetToMenu}
+            onHome={handleHomeClick}
           />
         );
         break;
@@ -198,7 +221,7 @@ function App() {
               onPlaceMultiplier={solo.placeMultiplier}
               onRemoveMultiplier={solo.removeMultiplier}
               onPeelMultiplier={solo.peelMultiplier}
-              onHome={handleResetToMenu}
+              onHome={handleHomeClick}
             />
             <SoloCorrectScreen
               state={soloState}
@@ -224,7 +247,7 @@ function App() {
         screenContent = (
           <SoloSummaryScreen
             state={soloState}
-            onPlayAgain={handleResetToMenu}
+            onPlayAgain={handleHomeClick}
           />
         );
         break;
@@ -257,7 +280,7 @@ function App() {
             onPlaceMultiplier={versus.placeMultiplier}
             onRemoveMultiplier={versus.removeMultiplier}
             onPeelMultiplier={versus.peelMultiplier}
-            onHome={handleResetToMenu}
+            onHome={handleHomeClick}
           />
         );
         break;
@@ -273,7 +296,7 @@ function App() {
               onPlaceMultiplier={versus.placeMultiplier}
               onRemoveMultiplier={versus.removeMultiplier}
               onPeelMultiplier={versus.peelMultiplier}
-              onHome={handleResetToMenu}
+              onHome={handleHomeClick}
             />
             <RoundResultScreen
               state={versusState}
@@ -285,7 +308,7 @@ function App() {
         break;
 
       case 'matchResult':
-        screenContent = <MatchResultScreen state={versusState} onPlayAgain={handleResetToMenu} />;
+        screenContent = <MatchResultScreen state={versusState} onPlayAgain={handleHomeClick} />;
         break;
     }
   }
