@@ -58,8 +58,10 @@ function App() {
   const backPendingRef = useRef(false);
   const historyPushedRef = useRef(false);
   const uiBackRef = useRef(false);
+  const isInGameRef = useRef(false);
 
   const isInGame = appMode !== 'menu' && !(appMode === 'versus' && versus.state.phase === 'landing');
+  isInGameRef.current = isInGame;
 
   useEffect(() => {
     if (appMode === 'solo' && solo.state.phase === 'landing') {
@@ -69,6 +71,7 @@ function App() {
 
   const handleResetToMenu = useCallback(() => {
     historyPushedRef.current = false;
+    isInGameRef.current = false;
     setAppMode('menu');
     versusRef.current.resetGame();
     soloRef.current.resetGame();
@@ -84,6 +87,10 @@ function App() {
   }, [handleResetToMenu]);
 
   useEffect(() => {
+    if (isInGame && !historyPushedRef.current) {
+      history.pushState({ inGame: true }, '');
+      historyPushedRef.current = true;
+    }
     if (!isInGame) {
       backPendingRef.current = false;
       historyPushedRef.current = false;
@@ -93,18 +100,15 @@ function App() {
         clearTimeout(backTimerRef.current);
         backTimerRef.current = null;
       }
-      return;
     }
+  }, [isInGame]);
 
-    if (!historyPushedRef.current) {
-      history.pushState({ inGame: true }, '');
-      historyPushedRef.current = true;
-    }
-
+  useEffect(() => {
     const onPopState = () => {
+      if (!isInGameRef.current) return;
+
       if (uiBackRef.current) {
         uiBackRef.current = false;
-        historyPushedRef.current = false;
         setShowBackToast(false);
         if (backTimerRef.current) {
           clearTimeout(backTimerRef.current);
@@ -116,13 +120,11 @@ function App() {
 
       if (backPendingRef.current) {
         backPendingRef.current = false;
-        historyPushedRef.current = false;
         setShowBackToast(false);
         if (backTimerRef.current) {
           clearTimeout(backTimerRef.current);
           backTimerRef.current = null;
         }
-        history.pushState({ menu: true }, '');
         handleResetToMenu();
       } else {
         backPendingRef.current = true;
@@ -141,7 +143,7 @@ function App() {
     return () => {
       window.removeEventListener('popstate', onPopState);
     };
-  }, [isInGame, handleResetToMenu]);
+  }, [handleResetToMenu]);
 
   // Toggle body class to control overflow behavior
   useEffect(() => {
