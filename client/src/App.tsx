@@ -37,7 +37,7 @@ function BackExitToast({ visible }: { visible: boolean }) {
         border: '1px solid rgba(255, 255, 255, 0.15)',
       }}
     >
-      再点一次以退出游戏
+      再点一次回到主页
     </div>
   );
 }
@@ -48,6 +48,11 @@ function App() {
 
   const versus = useGameState();
   const solo = useSoloGameState();
+
+  const versusRef = useRef(versus);
+  versusRef.current = versus;
+  const soloRef = useRef(solo);
+  soloRef.current = solo;
 
   const backTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const backPendingRef = useRef(false);
@@ -65,9 +70,9 @@ function App() {
   const handleResetToMenu = useCallback(() => {
     historyPushedRef.current = false;
     setAppMode('menu');
-    versus.resetGame();
-    solo.resetGame();
-  }, [versus, solo]);
+    versusRef.current.resetGame();
+    soloRef.current.resetGame();
+  }, []);
 
   const handleHomeClick = useCallback(() => {
     if (historyPushedRef.current) {
@@ -117,6 +122,7 @@ function App() {
           clearTimeout(backTimerRef.current);
           backTimerRef.current = null;
         }
+        history.pushState({ menu: true }, '');
         handleResetToMenu();
       } else {
         backPendingRef.current = true;
@@ -127,17 +133,13 @@ function App() {
           backPendingRef.current = false;
           setShowBackToast(false);
           backTimerRef.current = null;
-        }, 2000);
+        }, 1500);
       }
     };
 
     window.addEventListener('popstate', onPopState);
     return () => {
       window.removeEventListener('popstate', onPopState);
-      if (backTimerRef.current) {
-        clearTimeout(backTimerRef.current);
-        backTimerRef.current = null;
-      }
     };
   }, [isInGame, handleResetToMenu]);
 
