@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import type { GameMode, Difficulty } from './types/game';
 import { useGameState } from './hooks/useGameState';
 import { useSoloGameState } from './hooks/useSoloGameState';
@@ -14,139 +14,15 @@ import SoloSummaryScreen from './components/screens/SoloSummaryScreen';
 
 type AppMode = 'menu' | 'versus' | 'solo';
 
-function BackExitToast({ visible }: { visible: boolean }) {
-  return (
-    <div
-      data-testid="toast-back-exit"
-      style={{
-        position: 'fixed',
-        bottom: 48,
-        left: '50%',
-        transform: `translateX(-50%) translateY(${visible ? '0' : '20px'})`,
-        opacity: visible ? 1 : 0,
-        transition: 'opacity 0.25s ease, transform 0.25s ease',
-        pointerEvents: 'none',
-        zIndex: 9999,
-        background: 'rgba(0, 0, 0, 0.8)',
-        color: '#fff',
-        padding: '10px 24px',
-        borderRadius: 24,
-        fontSize: 14,
-        whiteSpace: 'nowrap',
-        backdropFilter: 'blur(8px)',
-        border: '1px solid rgba(255, 255, 255, 0.15)',
-      }}
-    >
-      再点一次回到主页
-    </div>
-  );
-}
-
 function App() {
   const [appMode, setAppMode] = useState<AppMode>('menu');
-  const [showBackToast, setShowBackToast] = useState(false);
 
   const versus = useGameState();
   const solo = useSoloGameState();
 
-  const versusRef = useRef(versus);
-  versusRef.current = versus;
-  const soloRef = useRef(solo);
-  soloRef.current = solo;
-
-  const backTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const backPendingRef = useRef(false);
-  const historyPushedRef = useRef(false);
-  const uiBackRef = useRef(false);
-  const isInGameRef = useRef(false);
-
-  const isInGame = appMode !== 'menu' && !(appMode === 'versus' && versus.state.phase === 'landing');
-  isInGameRef.current = isInGame;
-
-  useEffect(() => {
-    if (appMode === 'solo' && solo.state.phase === 'landing') {
-      setAppMode('menu');
-    }
-  }, [appMode, solo.state.phase]);
-
-  const handleResetToMenu = useCallback(() => {
-    historyPushedRef.current = false;
-    isInGameRef.current = false;
-    setAppMode('menu');
-    versusRef.current.resetGame();
-    soloRef.current.resetGame();
-  }, []);
-
-  const handleHomeClick = useCallback(() => {
-    if (historyPushedRef.current) {
-      uiBackRef.current = true;
-      history.back();
-    } else {
-      handleResetToMenu();
-    }
-  }, [handleResetToMenu]);
-
-  useEffect(() => {
-    if (isInGame && !historyPushedRef.current) {
-      history.pushState({ inGame: true }, '');
-      historyPushedRef.current = true;
-    }
-    if (!isInGame) {
-      backPendingRef.current = false;
-      historyPushedRef.current = false;
-      uiBackRef.current = false;
-      setShowBackToast(false);
-      if (backTimerRef.current) {
-        clearTimeout(backTimerRef.current);
-        backTimerRef.current = null;
-      }
-    }
-  }, [isInGame]);
-
-  useEffect(() => {
-    const onPopState = () => {
-      if (!isInGameRef.current) return;
-
-      if (uiBackRef.current) {
-        uiBackRef.current = false;
-        setShowBackToast(false);
-        if (backTimerRef.current) {
-          clearTimeout(backTimerRef.current);
-          backTimerRef.current = null;
-        }
-        handleResetToMenu();
-        return;
-      }
-
-      if (backPendingRef.current) {
-        backPendingRef.current = false;
-        setShowBackToast(false);
-        if (backTimerRef.current) {
-          clearTimeout(backTimerRef.current);
-          backTimerRef.current = null;
-        }
-        handleResetToMenu();
-      } else {
-        backPendingRef.current = true;
-        setShowBackToast(true);
-        history.pushState({ inGame: true }, '');
-
-        backTimerRef.current = setTimeout(() => {
-          backPendingRef.current = false;
-          setShowBackToast(false);
-          backTimerRef.current = null;
-        }, 1500);
-      }
-    };
-
-    window.addEventListener('popstate', onPopState);
-    return () => {
-      window.removeEventListener('popstate', onPopState);
-    };
-  }, [handleResetToMenu]);
-
   // Toggle body class to control overflow behavior
   useEffect(() => {
+    // Only hide overflow during active versus gameplay (not on landing screen)
     if (appMode === 'versus' && versus.state.phase !== 'landing') {
       document.body.classList.add('versus-mode');
     } else {
@@ -157,16 +33,26 @@ function App() {
     };
   }, [appMode, versus.state.phase]);
 
+  // Handle starting a versus game
   const handleStartVersus = (mode: GameMode, p1Name: string, p2Name: string, difficulty: Difficulty) => {
     setAppMode('versus');
     versus.startGame(mode, p1Name, p2Name, difficulty);
   };
 
+  // Handle starting solo training
   const handleStartSolo = (playerName: string, difficulty: Difficulty) => {
     setAppMode('solo');
     solo.startSoloGame(playerName, difficulty);
   };
 
+  // Handle resetting to menu
+  const handleResetToMenu = () => {
+    setAppMode('menu');
+    versus.resetGame();
+    solo.resetGame();
+  };
+
+  // Show landing screen when in menu mode or in landing phase
   if (appMode === 'menu' || (appMode === 'versus' && versus.state.phase === 'landing')) {
     return (
       <LandingScreen
@@ -178,17 +64,18 @@ function App() {
     );
   }
 
-  let screenContent: JSX.Element | null = null;
-
+  // Solo mode
   if (appMode === 'solo') {
     const soloState = solo.state;
 
     switch (soloState.phase) {
       case 'landing':
-        break;
+        // Should not reach here since we handle menu above
+        setAppMode('menu');
+        return null;
 
       case 'countdown':
-        screenContent = (
+        return (
           <SoloCountdownScreen
             roundNumber={soloState.currentRound}
             playerName={soloState.playerName}
@@ -196,11 +83,10 @@ function App() {
             onStart={solo.startCountdown}
           />
         );
-        break;
 
       case 'playing':
       case 'wrong':
-        screenContent = (
+        return (
           <SoloGameScreen
             state={soloState}
             onPlace={solo.placeNumber}
@@ -209,13 +95,12 @@ function App() {
             onPlaceMultiplier={solo.placeMultiplier}
             onRemoveMultiplier={solo.removeMultiplier}
             onPeelMultiplier={solo.peelMultiplier}
-            onHome={handleHomeClick}
+            onHome={handleResetToMenu}
           />
         );
-        break;
 
       case 'correct':
-        screenContent = (
+        return (
           <>
             <SoloGameScreen
               state={soloState}
@@ -225,7 +110,7 @@ function App() {
               onPlaceMultiplier={solo.placeMultiplier}
               onRemoveMultiplier={solo.removeMultiplier}
               onPeelMultiplier={solo.peelMultiplier}
-              onHome={handleHomeClick}
+              onHome={handleResetToMenu}
             />
             <SoloCorrectScreen
               state={soloState}
@@ -234,10 +119,9 @@ function App() {
             />
           </>
         );
-        break;
 
       case 'nextCountdown':
-        screenContent = (
+        return (
           <SoloCountdownScreen
             roundNumber={soloState.currentRound + 1}
             playerName={soloState.playerName}
@@ -245,37 +129,54 @@ function App() {
             onStart={() => {}}
           />
         );
-        break;
 
       case 'summary':
-        screenContent = (
+        return (
           <SoloSummaryScreen
             state={soloState}
-            onPlayAgain={handleHomeClick}
+            onPlayAgain={handleResetToMenu}
           />
         );
-        break;
+
+      default:
+        return null;
     }
-  } else {
-    const versusState = versus.state;
+  }
 
-    switch (versusState.phase) {
-      case 'countdown':
-        screenContent = (
-          <CountdownScreen
-            roundNumber={versusState.currentRound}
-            totalRounds={versusState.totalRounds}
-            player1Name={versusState.player1.name}
-            player2Name={versusState.player2.name}
-            countdownSeconds={versusState.countdownSeconds}
-            onStart={versus.startCountdown}
-          />
-        );
-        break;
+  // Versus mode
+  const versusState = versus.state;
 
-      case 'playing':
-      case 'oneSubmitted':
-        screenContent = (
+  switch (versusState.phase) {
+    case 'countdown':
+      return (
+        <CountdownScreen
+          roundNumber={versusState.currentRound}
+          totalRounds={versusState.totalRounds}
+          player1Name={versusState.player1.name}
+          player2Name={versusState.player2.name}
+          countdownSeconds={versusState.countdownSeconds}
+          onStart={versus.startCountdown}
+        />
+      );
+
+    case 'playing':
+    case 'oneSubmitted':
+      return (
+        <GameScreen
+          state={versusState}
+          onPlace={versus.placeNumber}
+          onSwap={versus.swapPositions}
+          onSubmit={versus.submitAnswer}
+          onPlaceMultiplier={versus.placeMultiplier}
+          onRemoveMultiplier={versus.removeMultiplier}
+          onPeelMultiplier={versus.peelMultiplier}
+          onHome={handleResetToMenu}
+        />
+      );
+
+    case 'roundResult':
+      return (
+        <>
           <GameScreen
             state={versusState}
             onPlace={versus.placeNumber}
@@ -284,45 +185,22 @@ function App() {
             onPlaceMultiplier={versus.placeMultiplier}
             onRemoveMultiplier={versus.removeMultiplier}
             onPeelMultiplier={versus.peelMultiplier}
-            onHome={handleHomeClick}
+            onHome={handleResetToMenu}
           />
-        );
-        break;
+          <RoundResultScreen
+            state={versusState}
+            onNextRound={versus.nextRound}
+            onShowMatchResult={versus.showMatchResult}
+          />
+        </>
+      );
 
-      case 'roundResult':
-        screenContent = (
-          <>
-            <GameScreen
-              state={versusState}
-              onPlace={versus.placeNumber}
-              onSwap={versus.swapPositions}
-              onSubmit={versus.submitAnswer}
-              onPlaceMultiplier={versus.placeMultiplier}
-              onRemoveMultiplier={versus.removeMultiplier}
-              onPeelMultiplier={versus.peelMultiplier}
-              onHome={handleHomeClick}
-            />
-            <RoundResultScreen
-              state={versusState}
-              onNextRound={versus.nextRound}
-              onShowMatchResult={versus.showMatchResult}
-            />
-          </>
-        );
-        break;
+    case 'matchResult':
+      return <MatchResultScreen state={versusState} onPlayAgain={handleResetToMenu} />;
 
-      case 'matchResult':
-        screenContent = <MatchResultScreen state={versusState} onPlayAgain={handleHomeClick} />;
-        break;
-    }
+    default:
+      return null;
   }
-
-  return (
-    <>
-      {screenContent}
-      <BackExitToast visible={showBackToast} />
-    </>
-  );
 }
 
 export default App;
