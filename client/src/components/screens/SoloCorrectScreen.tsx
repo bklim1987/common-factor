@@ -36,7 +36,6 @@ export default function SoloCorrectScreen({
             <span className="flex items-center gap-1">
               <Clock size={11} />
               {formatTime(latestResult.timeMs)}
-              {latestResult.attempts > 1 && ` (${latestResult.attempts}次)`}
             </span>
             <span className="flex items-center gap-1">
               <TrendingUp size={11} />
