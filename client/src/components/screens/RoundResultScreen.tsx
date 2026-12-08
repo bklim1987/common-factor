@@ -37,7 +37,7 @@ export default function RoundResultScreen({
               Round {latestResult.roundNumber}
             </h2>
             {latestResult.winner !== 'draw' ? (
-              <div className="flex items-center gap-1.5 text-blue-400">
+              <div className="flex items-center gap-1.5 text-emerald-400">
                 <Trophy size={15} />
                 <span className="font-semibold text-sm">
                   {latestResult.winner === 'player1' ? player1.name : player2.name} wins!
@@ -48,9 +48,9 @@ export default function RoundResultScreen({
             )}
             {totalRounds > 1 && (
               <div className="text-sm font-bold text-slate-300">
-                <span style={{ color: '#d97706' }}>{p1Wins}</span>
+                <span style={{ color: '#f59e0b' }}>{p1Wins}</span>
                 {' - '}
-                <span style={{ color: '#10b981' }}>{p2Wins}</span>
+                <span style={{ color: '#0ea5e9' }}>{p2Wins}</span>
               </div>
             )}
           </div>
@@ -61,7 +61,7 @@ export default function RoundResultScreen({
               correct={latestResult.player1Correct}
               timeMs={latestResult.player1TimeMs}
               isWinner={latestResult.winner === 'player1'}
-              accentColor="#d97706"
+              accentColor="#f59e0b"
               formatTime={formatTime}
             />
             <div className="flex items-center text-slate-500 font-bold text-xs">VS</div>
@@ -70,7 +70,7 @@ export default function RoundResultScreen({
               correct={latestResult.player2Correct}
               timeMs={latestResult.player2TimeMs}
               isWinner={latestResult.winner === 'player2'}
-              accentColor="#10b981"
+              accentColor="#0ea5e9"
               formatTime={formatTime}
             />
           </div>
@@ -90,7 +90,7 @@ export default function RoundResultScreen({
             <button
               data-testid="button-show-match-result"
               onClick={onShowMatchResult}
-              className="flex items-center gap-1.5 px-5 py-2.5 bg-gradient-to-r from-amber-500 to-teal-500 hover:from-amber-400 hover:to-teal-400 text-white font-bold text-sm rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="flex items-center gap-1.5 px-5 py-2.5 bg-gradient-to-r from-amber-300 to-orange-500 hover:brightness-105 text-amber-950 shadow-lg shadow-orange-500/30 font-bold text-sm rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               <Trophy size={16} />
             </button>
@@ -133,10 +133,10 @@ function PlayerResultCard({
       <div className="flex items-center gap-1.5">
         {correct ? (
           <>
-            <div className="w-5 h-5 rounded-full bg-blue-900/50 flex items-center justify-center">
-              <Check size={12} className="text-blue-400" />
+            <div className="w-5 h-5 rounded-full bg-emerald-900/50 flex items-center justify-center">
+              <Check size={12} className="text-emerald-400" />
             </div>
-            <span className="text-blue-400 font-medium text-xs">Correct</span>
+            <span className="text-emerald-400 font-medium text-xs">Correct</span>
           </>
         ) : (
           <>

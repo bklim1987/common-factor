@@ -104,19 +104,19 @@ export default function SoloSummaryScreen({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center p-4">
+    <div className="min-h-screen nm-bg flex items-center justify-center p-4">
       <div className="max-w-md w-full">
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-purple-500/20 border-2 border-purple-400 mb-4">
-            <BarChart3 size={36} className="text-purple-400" />
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-amber-500/20 border-2 border-amber-400 mb-4">
+            <BarChart3 size={36} className="text-amber-400" />
           </div>
           <h1 className="text-3xl font-extrabold text-white mb-1">训练总结</h1>
-          <p className="text-purple-300/70 text-sm">
+          <p className="text-amber-300/70 text-sm">
             {playerName} 的训练成绩
             <span className={`ml-2 px-2 py-0.5 rounded text-xs font-medium ${
               difficulty === 'advanced'
                 ? 'bg-amber-500/20 text-amber-400'
-                : 'bg-teal-500/20 text-teal-400'
+                : 'bg-sky-500/20 text-sky-400'
             }`}>
               {difficulty === 'advanced' ? '进阶' : '基础'}
             </span>
@@ -125,7 +125,7 @@ export default function SoloSummaryScreen({
 
         <div className="grid grid-cols-3 gap-3 mb-6">
           <div className="bg-white/10 backdrop-blur rounded-xl p-3 text-center border border-white/10">
-            <Hash size={16} className="text-purple-400 mx-auto mb-1" />
+            <Hash size={16} className="text-amber-400 mx-auto mb-1" />
             <div className="text-white font-bold text-2xl">{totalQuestions}</div>
             <div className="text-slate-400 text-xs">完成题数</div>
           </div>
@@ -204,7 +204,7 @@ export default function SoloSummaryScreen({
             <button
               onClick={handleSave}
               data-testid="button-save-score"
-              className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-300 to-orange-500 hover:brightness-105 text-amber-950 shadow-lg shadow-orange-500/30 font-bold rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               <Save size={18} />
               记录成绩
@@ -233,7 +233,7 @@ export default function SoloSummaryScreen({
             <button
               onClick={() => setShowHistory(!showHistory)}
               data-testid="button-toggle-history"
-              className="w-full text-center text-purple-400 hover:text-purple-300 text-sm font-medium py-2 transition-colors"
+              className="w-full text-center text-amber-400 hover:text-amber-300 text-sm font-medium py-2 transition-colors"
             >
               {showHistory ? '收起历史记录' : `查看历史记录 (${allHistory.length})`}
             </button>
@@ -246,7 +246,7 @@ export default function SoloSummaryScreen({
                     data-testid="tab-history-basic"
                     className={`flex-1 py-2 text-sm font-medium transition-colors ${
                       historyTab === 'basic'
-                        ? 'bg-teal-600 text-white'
+                        ? 'bg-sky-600 text-white'
                         : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10'
                     }`}
                   >
