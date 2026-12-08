@@ -35,7 +35,7 @@ export default function CountdownScreen({
   const isGo = display === 'GO!';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex flex-col items-center justify-center">
+    <div className="min-h-screen nm-bg flex flex-col items-center justify-center">
       <div className="text-slate-400 text-lg font-medium mb-4">
         Round {roundNumber} of {totalRounds}
       </div>
@@ -43,13 +43,13 @@ export default function CountdownScreen({
       <div className="flex items-center gap-16 mb-16">
         <div className="text-amber-400 text-xl font-bold">{player1Name}</div>
         <div className="text-slate-600 text-lg">vs</div>
-        <div className="text-teal-400 text-xl font-bold">{player2Name}</div>
+        <div className="text-sky-400 text-xl font-bold">{player2Name}</div>
       </div>
 
       <div
         className={`transition-all duration-300 ${
           isGo
-            ? 'text-8xl text-green-400 scale-125'
+            ? 'text-8xl text-amber-300 scale-125'
             : 'text-9xl text-white'
         } font-black`}
         style={{

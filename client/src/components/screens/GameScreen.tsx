@@ -35,8 +35,8 @@ export default function GameScreen({
   const isAdvanced = difficulty === 'advanced';
 
   return (
-    <div className="h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex flex-col overflow-hidden" onContextMenu={(e) => e.preventDefault()}>
-      <div className="flex items-center justify-between py-2 px-4 bg-slate-800/80 border-b border-slate-700/50 shadow-sm">
+    <div className="h-screen nm-bg is-quiet flex flex-col overflow-hidden" onContextMenu={(e) => e.preventDefault()}>
+      <div className="flex items-center justify-between py-2 px-4 bg-slate-900/60 backdrop-blur border-b border-slate-400/20 shadow-sm">
         {onHome ? (
           <button
             onClick={onHome}
@@ -78,8 +78,8 @@ export default function GameScreen({
             opponentDeadline={opponentDeadline}
             showCountdownBar={showP1CountdownBar}
             locked={player1.submitted}
-            accentColor="#d97706"
-            opponentAccentColor="#10b981"
+            accentColor="#f59e0b"
+            opponentAccentColor="#0ea5e9"
             isAdvanced={isAdvanced}
             onPlace={(pos, num) => onPlace('player1', pos, num)}
             onSwap={(from, to) => onSwap('player1', from, to)}
@@ -90,7 +90,7 @@ export default function GameScreen({
           />
         </div>
 
-        <div className="w-px bg-gradient-to-b from-amber-400 via-slate-600 to-teal-400/80" />
+        <div className="w-px bg-gradient-to-b from-amber-400 via-slate-600 to-sky-400/80" />
 
         <div className="flex-1 overflow-y-auto">
           <PlayerBoard
@@ -104,8 +104,8 @@ export default function GameScreen({
             opponentDeadline={opponentDeadline}
             showCountdownBar={showP2CountdownBar}
             locked={player2.submitted}
-            accentColor="#10b981"
-            opponentAccentColor="#d97706"
+            accentColor="#0ea5e9"
+            opponentAccentColor="#f59e0b"
             isAdvanced={isAdvanced}
             onPlace={(pos, num) => onPlace('player2', pos, num)}
             onSwap={(from, to) => onSwap('player2', from, to)}

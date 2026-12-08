@@ -28,13 +28,13 @@ export default function MatchResultScreen({
 
   const winnerColor =
     overallWinner === 'player1'
-      ? '#d97706'
+      ? '#f59e0b'
       : overallWinner === 'player2'
-        ? '#10b981'
+        ? '#0ea5e9'
         : '#64748b';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-6">
+    <div className="min-h-screen nm-bg flex items-center justify-center p-6">
       <div className="max-w-lg w-full text-center">
         <div
           className="inline-flex items-center justify-center w-24 h-24 rounded-full mb-6"
@@ -74,10 +74,10 @@ export default function MatchResultScreen({
               <thead>
                 <tr className="text-slate-400">
                   <th className="py-2 text-left">Round</th>
-                  <th className="py-2" style={{ color: '#d97706' }}>
+                  <th className="py-2" style={{ color: '#f59e0b' }}>
                     {player1.name}
                   </th>
-                  <th className="py-2" style={{ color: '#10b981' }}>
+                  <th className="py-2" style={{ color: '#0ea5e9' }}>
                     {player2.name}
                   </th>
                   <th className="py-2 text-right">Winner</th>
@@ -132,9 +132,9 @@ function RoundRow({
 
   const winnerColor =
     result.winner === 'player1'
-      ? '#d97706'
+      ? '#f59e0b'
       : result.winner === 'player2'
-        ? '#10b981'
+        ? '#0ea5e9'
         : '#64748b';
 
   return (
@@ -146,7 +146,7 @@ function RoundRow({
         <span
           className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${
             result.player1Correct
-              ? 'bg-blue-500/20 text-blue-400'
+              ? 'bg-emerald-500/20 text-emerald-400'
               : 'bg-rose-500/20 text-rose-300'
           }`}
         >
@@ -158,7 +158,7 @@ function RoundRow({
         <span
           className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${
             result.player2Correct
-              ? 'bg-blue-500/20 text-blue-400'
+              ? 'bg-emerald-500/20 text-emerald-400'
               : 'bg-rose-500/20 text-rose-300'
           }`}
         >

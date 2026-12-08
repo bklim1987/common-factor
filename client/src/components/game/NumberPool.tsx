@@ -90,9 +90,10 @@ export default function NumberPool({
             }}
             className="w-12 h-12 rounded-lg text-lg font-bold transition-all duration-200 border-2 flex items-center justify-center"
             style={{
-              background: used ? '#e5e7eb' : `linear-gradient(135deg, ${accentColor}90 0%, ${accentColor} 50%, ${accentColor}90 100%)`,
-              borderColor: used ? '#d1d5db' : accentColor,
-              color: used ? '#9ca3af' : '#ffffff',
+              background: used ? '#111a2e' : `linear-gradient(135deg, ${accentColor}90 0%, ${accentColor} 50%, ${accentColor}90 100%)`,
+              borderColor: used ? 'rgba(148,163,184,0.22)' : accentColor,
+              color: used ? '#64748b' : '#ffffff',
+              textShadow: used ? 'none' : '0 1px 2px rgba(0,0,0,0.45)',
               opacity: used ? 0.5 : 1,
               cursor: locked || used ? 'default' : 'grab',
               boxShadow: used

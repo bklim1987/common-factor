@@ -56,7 +56,7 @@ export default function SoloGameScreen({
   const isWrong = phase === 'wrong';
   const isCorrect = phase === 'correct';
   const isAdvanced = difficulty === 'advanced';
-  const accentColor = '#7c3aed';
+  const accentColor = '#f59e0b';
 
   const handleCircleClick = useCallback((position: Position) => {
     if (locked) return;
@@ -229,17 +229,17 @@ export default function SoloGameScreen({
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-[#1a0533] via-[#2d1052] to-[#0f172a] flex flex-col overflow-auto"
+      className="min-h-screen nm-bg is-quiet flex flex-col overflow-auto"
       onContextMenu={(e) => e.preventDefault()}
       onDragOver={(e) => !locked && e.preventDefault()}
       onDrop={(e) => !locked && handleEmptySpaceDrop(e)}
     >
-      <div className="flex items-center justify-between py-3 px-4 bg-purple-950/80 border-b border-purple-800/50 shadow-sm">
+      <div className="flex items-center justify-between py-3 px-4 bg-slate-900/80 border-b border-slate-400/20 shadow-sm">
         <div className="flex items-center gap-2">
           {onHome && (
             <button
               onClick={onHome}
-              className="text-purple-400/70 hover:text-purple-300 transition-colors p-1 mr-1 flex items-center gap-1 text-xs"
+              className="text-amber-400/70 hover:text-amber-300 transition-colors p-1 mr-1 flex items-center gap-1 text-xs"
               data-testid="button-home"
               title="返回首页"
             >
@@ -247,8 +247,8 @@ export default function SoloGameScreen({
               <span>回到首页</span>
             </button>
           )}
-          <span className="text-purple-400 font-bold text-base">{state.playerName}</span>
-          <span className="text-purple-300/70 text-xs bg-purple-800/50 px-2 py-0.5 rounded-full">
+          <span className="text-amber-400 font-bold text-base">{state.playerName}</span>
+          <span className="text-amber-300/70 text-xs bg-amber-800/50 px-2 py-0.5 rounded-full">
             Training
           </span>
           {isAdvanced && (
@@ -258,11 +258,11 @@ export default function SoloGameScreen({
           )}
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-purple-200 text-sm font-medium">
+          <span className="text-amber-200 text-sm font-medium">
             Q{currentRound}
           </span>
           {totalCompleted > 0 && (
-            <span className="text-purple-300 text-xs bg-purple-800/40 px-2 py-0.5 rounded-full font-medium">
+            <span className="text-amber-300 text-xs bg-amber-800/40 px-2 py-0.5 rounded-full font-medium">
               Done: {totalCompleted}
             </span>
           )}
@@ -277,10 +277,10 @@ export default function SoloGameScreen({
       )}
 
       {isCorrect && (
-        <div className="bg-purple-800/30 border-b border-purple-500/30 px-4 py-3 flex items-center justify-center gap-2">
-          <span className="text-purple-300 font-bold text-sm">Correct!</span>
+        <div className="bg-amber-800/30 border-b border-amber-500/30 px-4 py-3 flex items-center justify-center gap-2">
+          <span className="text-amber-300 font-bold text-sm">Correct!</span>
           {state.currentAttempts > 1 && (
-            <span className="text-purple-300/70 text-xs">({state.currentAttempts} attempts)</span>
+            <span className="text-amber-300/70 text-xs">({state.currentAttempts} attempts)</span>
           )}
         </div>
       )}
@@ -304,7 +304,7 @@ export default function SoloGameScreen({
             dragOverPosition={effectiveDragOver}
             locked={locked}
             accentColor={accentColor}
-            dragOverColor="#d97706"
+            dragOverColor="#0ea5e9"
             isAdvanced={isAdvanced}
             canAutoFillOneAt={isAdvanced ? canAutoFillOneAt : undefined}
             onCircleClick={handleCircleClick}
