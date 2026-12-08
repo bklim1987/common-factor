@@ -427,8 +427,12 @@ export default function LandingScreen({
               <span className="nm-tag">{difficulty === "basic" ? "基础模式" : "进阶模式"}</span>
             </div>
 
-            {tab === "versus" ? (
-              <>
+            {/* 两个内容叠在同一格，高度取较高者，切换时版面不跳动 */}
+            <div className="grid">
+              <div
+                className={`[grid-area:1/1] flex flex-col ${tab === "versus" ? "" : "invisible"}`}
+                aria-hidden={tab !== "versus"}
+              >
                 <div className="grid grid-cols-2 gap-3">
                   <label className="block">
                     <span className="nm-label flex items-center gap-2 !mt-0">
@@ -465,8 +469,7 @@ export default function LandingScreen({
                     className={`nm-mode ${rounds === "bo1" ? "is-on" : ""}`}
                   >
                     <span>
-                      <b>1 局</b>
-                      <small>单局决胜</small>
+                      <b>单局决胜</b>
                     </span>
                   </button>
                   <button
@@ -474,8 +477,7 @@ export default function LandingScreen({
                     className={`nm-mode ${rounds === "bo3" ? "is-on" : ""}`}
                   >
                     <span>
-                      <b>3 局</b>
-                      <small>三局两胜</small>
+                      <b>三局两胜</b>
                     </span>
                   </button>
                 </div>
@@ -484,9 +486,11 @@ export default function LandingScreen({
                   <Play size={18} fill="currentColor" />
                   开始对战
                 </button>
-              </>
-            ) : (
-              <>
+              </div>
+              <div
+                className={`[grid-area:1/1] flex flex-col ${tab === "solo" ? "" : "invisible"}`}
+                aria-hidden={tab !== "solo"}
+              >
                 <label className="block">
                   <span className="nm-label block !mt-0">你的名字</span>
                   <input
@@ -501,12 +505,12 @@ export default function LandingScreen({
                 <p className="nm-caption mt-3">
                   答错可继续修改，系统记录每题用时与尝试次数。
                 </p>
-                <button className="nm-btn mt-6" onClick={handleStartSolo}>
+                <button className="nm-btn mt-auto" onClick={handleStartSolo}>
                   <Play size={18} fill="currentColor" />
                   开始训练
                 </button>
-              </>
-            )}
+              </div>
+            </div>
           </section>
         </main>
       </div>
