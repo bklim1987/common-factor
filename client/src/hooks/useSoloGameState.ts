@@ -5,34 +5,23 @@ import type {
   SoloRoundResult,
   PuzzleNumber,
   Position,
-  Placements,
   Difficulty,
   MultiplierCard,
-  MultiplierPlacements,
 } from '../types/game';
 import { getAllBasicPuzzles, validateAnswer, generateAdvancedPuzzle } from '../lib/puzzleEngine';
-
-const BASIC_NUMBERS: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
-const ADVANCED_NUMBERS: PuzzleNumber[] = [1, 1, 5, 7, 11, 13];
+import { playPlace, playSuccess } from '../lib/sounds';
+import {
+  applyPeelMultiplier,
+  applyPlaceMultiplier,
+  applyPlaceNumber,
+  applyRemoveMultiplier,
+  applySwap,
+  isCardUsed,
+} from '../lib/placements';
 
 function selectOnePuzzle() {
   const puzzles = getAllBasicPuzzles();
   return puzzles[Math.floor(Math.random() * puzzles.length)];
-}
-
-function countValues(placements: Placements): Map<PuzzleNumber, number> {
-  const counts = new Map<PuzzleNumber, number>();
-  for (const val of Object.values(placements)) {
-    if (val != null) counts.set(val, (counts.get(val) ?? 0) + 1);
-  }
-  return counts;
-}
-
-function isCardUsed(card: MultiplierCard, multiplierPlacements: MultiplierPlacements): boolean {
-  for (const cards of Object.values(multiplierPlacements)) {
-    if (cards && cards.includes(card)) return true;
-  }
-  return false;
 }
 
 const initialState: SoloGameState = {
@@ -51,6 +40,8 @@ const initialState: SoloGameState = {
 
 export function useSoloGameState() {
   const [state, setState] = useState<SoloGameState>(initialState);
+  const stateRef = useRef(state);
+  stateRef.current = state;
   const countdownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const clearTimers = useCallback(() => {
@@ -105,43 +96,22 @@ export function useSoloGameState() {
 
   const placeNumber = useCallback(
     (position: Position, num: PuzzleNumber | null) => {
-      setState((prev) => {
-        if (prev.phase !== 'playing' && prev.phase !== 'wrong') return prev;
+      const prev = stateRef.current;
+      if (prev.phase !== 'playing' && prev.phase !== 'wrong') return;
+      if (num !== null) playPlace();
 
-        const currentPlacements: Placements = { ...prev.placements };
-        const currentMultiplierPlacements: MultiplierPlacements = { ...prev.multiplierPlacements };
-
-        if (num === null) {
-          delete currentPlacements[position];
-          delete currentMultiplierPlacements[position];
-        } else {
-          const placedCounts = countValues(currentPlacements);
-          const numbers = prev.difficulty === 'advanced' ? ADVANCED_NUMBERS : BASIC_NUMBERS;
-          const totalAvailable = numbers.filter((n) => n === num).length;
-          const currentlyPlaced = placedCounts.get(num) ?? 0;
-          const alreadyAtPosition = currentPlacements[position] === num;
-
-          if (!alreadyAtPosition && currentlyPlaced >= totalAvailable) {
-            const positions = Object.entries(currentPlacements) as [Position, PuzzleNumber][];
-            const matchPos = positions.find(([pos, val]) => val === num && pos !== position);
-            if (matchPos) {
-              delete currentPlacements[matchPos[0]];
-              delete currentMultiplierPlacements[matchPos[0]];
-            }
-          }
-
-          const hasExistingMultiplier = currentMultiplierPlacements[position] != null;
-          if (currentPlacements[position] !== num && currentPlacements[position] != null && !hasExistingMultiplier) {
-            delete currentMultiplierPlacements[position];
-          }
-          currentPlacements[position] = num;
-        }
-
-        return {
-          ...prev,
-          placements: currentPlacements,
-          multiplierPlacements: currentMultiplierPlacements,
-        };
+      setState((current) => {
+        if (current.phase !== 'playing' && current.phase !== 'wrong') return current;
+        const next = applyPlaceNumber(
+          {
+            placements: current.placements,
+            multiplierPlacements: current.multiplierPlacements,
+          },
+          position,
+          num,
+          current.difficulty,
+        );
+        return { ...current, ...next };
       });
     },
     []
@@ -149,33 +119,21 @@ export function useSoloGameState() {
 
   const swapPositions = useCallback(
     (from: Position, to: Position) => {
-      setState((prev) => {
-        if (prev.phase !== 'playing' && prev.phase !== 'wrong') return prev;
-        const currentPlacements = { ...prev.placements };
-        const currentMultiplierPlacements = { ...prev.multiplierPlacements };
+      const prev = stateRef.current;
+      if (prev.phase !== 'playing' && prev.phase !== 'wrong') return;
+      if (from !== to) playPlace();
 
-        const fromVal = currentPlacements[from];
-        const toVal = currentPlacements[to];
-        const fromMult = currentMultiplierPlacements[from];
-        const toMult = currentMultiplierPlacements[to];
-
-        if (fromVal !== undefined) currentPlacements[to] = fromVal;
-        else delete currentPlacements[to];
-
-        if (toVal !== undefined) currentPlacements[from] = toVal;
-        else delete currentPlacements[from];
-
-        if (fromMult !== undefined) currentMultiplierPlacements[to] = fromMult;
-        else delete currentMultiplierPlacements[to];
-
-        if (toMult !== undefined) currentMultiplierPlacements[from] = toMult;
-        else delete currentMultiplierPlacements[from];
-
-        return {
-          ...prev,
-          placements: currentPlacements,
-          multiplierPlacements: currentMultiplierPlacements,
-        };
+      setState((current) => {
+        if (current.phase !== 'playing' && current.phase !== 'wrong') return current;
+        const next = applySwap(
+          {
+            placements: current.placements,
+            multiplierPlacements: current.multiplierPlacements,
+          },
+          from,
+          to,
+        );
+        return { ...current, ...next };
       });
     },
     []
@@ -183,20 +141,25 @@ export function useSoloGameState() {
 
   const placeMultiplier = useCallback(
     (position: Position, card: MultiplierCard) => {
-      setState((prev) => {
-        if (prev.phase !== 'playing' && prev.phase !== 'wrong') return prev;
-        if (isCardUsed(card, prev.multiplierPlacements)) return prev;
+      const prev = stateRef.current;
+      if (prev.phase !== 'playing' && prev.phase !== 'wrong') return;
+      if (isCardUsed(card, prev.multiplierPlacements)) return;
+      const existing = prev.multiplierPlacements[position] ?? [];
+      if (existing.length >= 2) return;
+      playPlace();
 
-        const currentMultiplierPlacements: MultiplierPlacements = { ...prev.multiplierPlacements };
-        const existing = currentMultiplierPlacements[position] ?? [];
-        if (existing.length >= 2) return prev;
-
-        currentMultiplierPlacements[position] = [...existing, card];
-
-        return {
-          ...prev,
-          multiplierPlacements: currentMultiplierPlacements,
-        };
+      setState((current) => {
+        if (current.phase !== 'playing' && current.phase !== 'wrong') return current;
+        const next = applyPlaceMultiplier(
+          {
+            placements: current.placements,
+            multiplierPlacements: current.multiplierPlacements,
+          },
+          position,
+          card,
+        );
+        if (!next) return current;
+        return { ...current, ...next };
       });
     },
     []
@@ -206,12 +169,14 @@ export function useSoloGameState() {
     (position: Position) => {
       setState((prev) => {
         if (prev.phase !== 'playing' && prev.phase !== 'wrong') return prev;
-        const currentMultiplierPlacements = { ...prev.multiplierPlacements };
-        delete currentMultiplierPlacements[position];
-        return {
-          ...prev,
-          multiplierPlacements: currentMultiplierPlacements,
-        };
+        const next = applyRemoveMultiplier(
+          {
+            placements: prev.placements,
+            multiplierPlacements: prev.multiplierPlacements,
+          },
+          position,
+        );
+        return { ...prev, ...next };
       });
     },
     []
@@ -222,20 +187,16 @@ export function useSoloGameState() {
       let peeled: MultiplierCard | null = null;
       setState((prev) => {
         if (prev.phase !== 'playing' && prev.phase !== 'wrong') return prev;
-        const stack = prev.multiplierPlacements[position];
-        if (!stack || stack.length === 0) return prev;
-        peeled = stack[stack.length - 1];
-        const newStack = stack.slice(0, -1);
-        const currentMultiplierPlacements: MultiplierPlacements = { ...prev.multiplierPlacements };
-        if (newStack.length === 0) {
-          delete currentMultiplierPlacements[position];
-        } else {
-          currentMultiplierPlacements[position] = newStack;
-        }
-        return {
-          ...prev,
-          multiplierPlacements: currentMultiplierPlacements,
-        };
+        const result = applyPeelMultiplier(
+          {
+            placements: prev.placements,
+            multiplierPlacements: prev.multiplierPlacements,
+          },
+          position,
+        );
+        if (!result) return prev;
+        peeled = result.peeled;
+        return { ...prev, ...result.pieces };
       });
       return peeled;
     },
@@ -243,29 +204,46 @@ export function useSoloGameState() {
   );
 
   const submitAnswer = useCallback(() => {
-    setState((prev) => {
-      if (!prev.puzzle) return prev;
+    const prev = stateRef.current;
+    if (!prev.puzzle) return;
+    if (prev.phase !== 'playing' && prev.phase !== 'wrong') return;
 
-      const isCorrect = validateAnswer(prev.placements, prev.puzzle.products, prev.multiplierPlacements, prev.difficulty);
-      const attempts = prev.currentAttempts + 1;
+    const isCorrect = validateAnswer(
+      prev.placements,
+      prev.puzzle.products,
+      prev.multiplierPlacements,
+      prev.difficulty,
+    );
+    if (isCorrect) playSuccess();
+
+    setState((current) => {
+      if (!current.puzzle) return current;
+
+      const correct = validateAnswer(
+        current.placements,
+        current.puzzle.products,
+        current.multiplierPlacements,
+        current.difficulty,
+      );
+      const attempts = current.currentAttempts + 1;
       const now = Date.now();
-      const timeMs = prev.roundStartTime ? now - prev.roundStartTime : 0;
+      const timeMs = current.roundStartTime ? now - current.roundStartTime : 0;
 
-      if (isCorrect) {
+      if (correct) {
         const roundResult: SoloRoundResult = {
-          roundNumber: prev.roundResults.length + 1,
+          roundNumber: current.roundResults.length + 1,
           timeMs,
           attempts,
         };
         return {
-          ...prev,
+          ...current,
           phase: 'correct' as SoloPhase,
           currentAttempts: attempts,
-          roundResults: [...prev.roundResults, roundResult],
+          roundResults: [...current.roundResults, roundResult],
         };
       } else {
         return {
-          ...prev,
+          ...current,
           phase: 'wrong' as SoloPhase,
           currentAttempts: attempts,
         };

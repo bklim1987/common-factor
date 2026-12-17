@@ -9,9 +9,7 @@ import type {
   AdvancedConfig,
 } from '../types/game';
 import { ALL_POSITIONS } from '../types/game';
-
-const BASIC_NUMBERS: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
-const ADVANCED_NUMBERS: PuzzleNumber[] = [1, 1, 5, 7, 11, 13];
+import { ADVANCED_NUMBERS, BASIC_NUMBERS, getPoolNumbers } from './numberPool';
 
 interface Arrangement {
   top: PuzzleNumber;
@@ -224,7 +222,7 @@ export function validateAnswer(
 
   const placedValues = ALL_POSITIONS.map((p) => placements[p]!);
   const placedSorted = [...placedValues].sort((a, b) => a - b);
-  const expectedNumbers = difficulty === 'advanced' ? ADVANCED_NUMBERS : BASIC_NUMBERS;
+  const expectedNumbers = getPoolNumbers(difficulty);
   const expectedSorted = [...expectedNumbers].sort((a, b) => a - b);
   if (placedSorted.join(',') !== expectedSorted.join(',')) return false;
 

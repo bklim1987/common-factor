@@ -1,10 +1,6 @@
 import { ChevronUp, ChevronDown } from 'lucide-react';
 import type { PuzzleNumber, Placements, Position, Difficulty } from '../../types/game';
-
-const BASIC_ALL: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
-const BASIC_UNIQUE: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
-const ADVANCED_ALL: PuzzleNumber[] = [1, 1, 5, 7, 11, 13];
-const ADVANCED_UNIQUE: PuzzleNumber[] = [1, 5, 7, 11, 13];
+import { getPoolNumbers, getUniqueNumbers } from '../../lib/numberPool';
 
 interface CycleButtonsProps {
   position: Position;
@@ -27,8 +23,8 @@ export default function CycleButtons({
   onRemoveMultiplier,
   horizontal = false,
 }: CycleButtonsProps) {
-  const allNumbers = difficulty === 'advanced' ? ADVANCED_ALL : BASIC_ALL;
-  const uniqueNumbers = difficulty === 'advanced' ? ADVANCED_UNIQUE : BASIC_UNIQUE;
+  const allNumbers = getPoolNumbers(difficulty);
+  const uniqueNumbers = getUniqueNumbers(difficulty);
 
   const currentValue = placements[position] ?? null;
 

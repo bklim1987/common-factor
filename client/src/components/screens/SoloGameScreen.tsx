@@ -1,23 +1,13 @@
-import { useState, useRef, useMemo, useCallback } from 'react';
 import { Send, RefreshCw, Home } from 'lucide-react';
-import type { SoloGameState, Position, PuzzleNumber, Placements, MultiplierCard, Difficulty } from '../../types/game';
+import type { SoloGameState, Position, PuzzleNumber, MultiplierCard } from '../../types/game';
 import TriangleSVG from '../game/TriangleSVG';
 import NumberPool from '../game/NumberPool';
 import MultiplierPool from '../game/MultiplierPool';
 import Timer from '../game/Timer';
-import CycleButtons from '../game/CycleButtons';
-import { useTouchDrag } from '../../hooks/useTouchDrag';
-import type { TrailPoint } from '../../hooks/useTouchDrag';
-
-const BASIC_POOL: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
-const ADVANCED_POOL: PuzzleNumber[] = [1, 1, 5, 7, 11, 13];
-
-function countAvailableOnes(placements: Placements, difficulty: Difficulty): number {
-  const pool = difficulty === 'advanced' ? ADVANCED_POOL : BASIC_POOL;
-  const onesInPool = pool.filter(n => n === 1).length;
-  const placedOnes = Object.values(placements).filter(v => v === 1).length;
-  return onesInPool - placedOnes;
-}
+import CycleButtonsOverlay from '../game/CycleButtonsOverlay';
+import DragTrail from '../game/DragTrail';
+import DragPreview from '../game/DragPreview';
+import { useBoardInteraction } from '../../hooks/useBoardInteraction';
 
 interface SoloGameScreenProps {
   state: SoloGameState;
@@ -40,17 +30,16 @@ export default function SoloGameScreen({
   onPeelMultiplier,
   onHome,
 }: SoloGameScreenProps) {
-  const { puzzle, placements, multiplierPlacements, currentRound, roundStartTime, phase, roundResults, difficulty } = state;
-
-  const [activeNumber, setActiveNumber] = useState<PuzzleNumber | null>(null);
-  const [activeMultiplier, setActiveMultiplier] = useState<MultiplierCard | null>(null);
-  const [dragOverPosition, setDragOverPosition] = useState<Position | null>(null);
-  const svgContainerRef = useRef<HTMLDivElement>(null);
-  const availableOnes = useMemo(() => countAvailableOnes(placements, difficulty), [placements, difficulty]);
-
-  const canAutoFillOneAt = useCallback((position: Position): boolean => {
-    return placements[position] == null && availableOnes > 0;
-  }, [placements, availableOnes]);
+  const {
+    puzzle,
+    placements,
+    multiplierPlacements,
+    currentRound,
+    roundStartTime,
+    phase,
+    roundResults,
+    difficulty,
+  } = state;
 
   const locked = phase === 'correct';
   const isWrong = phase === 'wrong';
@@ -58,181 +47,29 @@ export default function SoloGameScreen({
   const isAdvanced = difficulty === 'advanced';
   const accentColor = '#f59e0b';
 
-  const handleCircleClick = useCallback((position: Position) => {
-    if (locked) return;
-
-    const hasNumber = placements[position] != null;
-    const hasMultiplier = (multiplierPlacements[position]?.length ?? 0) > 0;
-
-    if (activeMultiplier !== null) {
-      if (hasNumber || isAdvanced) {
-        onPlaceMultiplier(position, activeMultiplier);
-        setActiveMultiplier(null);
-      } else if (canAutoFillOneAt(position)) {
-        onPlace(position, 1 as PuzzleNumber);
-        onPlaceMultiplier(position, activeMultiplier);
-        setActiveMultiplier(null);
-      }
-      return;
-    }
-
-    if (activeNumber !== null) {
-      onPlace(position, activeNumber);
-      setActiveNumber(null);
-      return;
-    }
-
-    if (hasNumber) {
-      onPlace(position, null);
-    } else if (hasMultiplier) {
-      onRemoveMultiplier(position);
-    }
-  }, [activeMultiplier, activeNumber, locked, isAdvanced, placements, multiplierPlacements, canAutoFillOneAt, onPlace, onPlaceMultiplier, onRemoveMultiplier]);
-
-  const handleNumberClick = useCallback((num: PuzzleNumber) => {
-    if (locked) return;
-
-    if (activeMultiplier !== null) {
-      setActiveMultiplier(null);
-    }
-
-    setActiveNumber(activeNumber === num ? null : num);
-  }, [locked, activeMultiplier, activeNumber]);
-
-  const handleMultiplierClick = useCallback((card: MultiplierCard) => {
-    if (locked) return;
-    setActiveMultiplier(activeMultiplier === card ? null : card);
-    setActiveNumber(null);
-  }, [locked, activeMultiplier]);
-
-  const {
-    touchDrag,
-    dragTrail,
-    startTracking,
-    startTrackingMultiplier,
-    startTrackingPeelMultiplier,
-    startTapTracking,
-    startMouseTracking,
-    startMouseTrackingMultiplier,
-    startMouseTrackingPeelMultiplier,
-    startClickTracking,
-  } = useTouchDrag(
-    svgContainerRef,
+  const board = useBoardInteraction({
+    placements,
+    multiplierPlacements,
+    locked,
+    isAdvanced,
+    accentColor,
     onPlace,
     onSwap,
     onPlaceMultiplier,
+    onRemoveMultiplier,
     onPeelMultiplier,
-    canAutoFillOneAt,
-    handleCircleClick,
-    handleNumberClick,
-    handleMultiplierClick,
-  );
+  });
 
   if (!puzzle) return null;
 
-  const allFilled = Object.keys(placements).length === 6;
-  const effectiveDragOver = touchDrag?.overPosition ?? dragOverPosition;
-  const activeTouchIsMultiplier = touchDrag?.source === 'multiplier-pool';
   const totalCompleted = roundResults.length;
-
-  const handleDragOverCircle = (position: Position, e: React.DragEvent) => {
-    e.preventDefault();
-    setDragOverPosition(position);
-  };
-
-  const handleDropOnCircle = (position: Position, e: React.DragEvent) => {
-    e.preventDefault();
-    setDragOverPosition(null);
-
-    const multiplierStr = e.dataTransfer.getData('multiplier');
-    const source = e.dataTransfer.getData('source');
-    const sourcePos = e.dataTransfer.getData('sourcePosition');
-
-    if (multiplierStr && source === 'multiplier-pool') {
-      const card = Number(multiplierStr) as MultiplierCard;
-      onPlaceMultiplier(position, card);
-      return;
-    }
-
-    if (multiplierStr && source === 'circle-multiplier-peel' && sourcePos) {
-      const card = Number(multiplierStr) as MultiplierCard;
-      if (sourcePos !== position) {
-        onPeelMultiplier(sourcePos as Position);
-        onPlaceMultiplier(position, card);
-      }
-      return;
-    }
-
-    const numStr = e.dataTransfer.getData('number');
-
-    if (numStr) {
-      const num = Number(numStr) as PuzzleNumber;
-      if (source === 'circle' && sourcePos) {
-        onSwap(sourcePos as Position, position);
-      } else {
-        onPlace(position, num);
-      }
-    }
-  };
-
-  const handleDragStartFromCircle = (position: Position, _num: PuzzleNumber, e: React.DragEvent) => {
-    e.dataTransfer.setData('number', String(_num));
-    e.dataTransfer.setData('source', 'circle');
-    e.dataTransfer.setData('sourcePosition', position);
-    const ghost = document.createElement('div');
-    ghost.style.cssText = `
-      position: fixed; top: -1000px; left: -1000px;
-      width: 56px; height: 56px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      background-color: ${accentColor};
-      color: #ffffff; font-weight: bold; font-size: 20px;
-      opacity: 0.85; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-    `;
-    ghost.textContent = String(_num);
-    document.body.appendChild(ghost);
-    e.dataTransfer.setDragImage(ghost, 28, 28);
-    requestAnimationFrame(() => document.body.removeChild(ghost));
-  };
-
-  const handlePeelMultiplierDragStart = (position: Position, card: MultiplierCard, e: React.DragEvent) => {
-    e.dataTransfer.setData('multiplier', String(card));
-    e.dataTransfer.setData('source', 'circle-multiplier-peel');
-    e.dataTransfer.setData('sourcePosition', position);
-    const ghost = document.createElement('div');
-    ghost.style.cssText = `
-      position: fixed; top: -1000px; left: -1000px;
-      width: 48px; height: 48px;
-      display: flex; align-items: center; justify-content: center;
-      background-color: ${accentColor}80;
-      border: 2px solid ${accentColor};
-      color: #ffffff; font-weight: bold; font-size: 14px;
-      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-      opacity: 0.9;
-    `;
-    ghost.textContent = `×${card}`;
-    document.body.appendChild(ghost);
-    e.dataTransfer.setDragImage(ghost, 24, 24);
-    requestAnimationFrame(() => document.body.removeChild(ghost));
-  };
-
-  const handleEmptySpaceDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    const source = e.dataTransfer.getData('source');
-    const sourcePos = e.dataTransfer.getData('sourcePosition');
-    if (source === 'circle' && sourcePos) {
-      onPlace(sourcePos as Position, null);
-    }
-    if (source === 'circle-multiplier-peel' && sourcePos) {
-      onPeelMultiplier(sourcePos as Position);
-    }
-  };
 
   return (
     <div
       className="min-h-screen nm-bg is-quiet flex flex-col overflow-auto"
       onContextMenu={(e) => e.preventDefault()}
       onDragOver={(e) => !locked && e.preventDefault()}
-      onDrop={(e) => !locked && handleEmptySpaceDrop(e)}
+      onDrop={(e) => !locked && board.handleEmptySpaceDrop(e)}
     >
       <div className="flex items-center justify-between py-3 px-4 bg-slate-900/80 border-b border-slate-400/20 shadow-sm">
         <div className="flex items-center gap-2">
@@ -290,42 +127,62 @@ export default function SoloGameScreen({
           <Timer
             startTime={roundStartTime}
             frozen={isCorrect}
-            frozenMs={isCorrect && roundResults.length > 0 ? roundResults[roundResults.length - 1].timeMs : null}
+            frozenMs={
+              isCorrect && roundResults.length > 0
+                ? roundResults[roundResults.length - 1].timeMs
+                : null
+            }
           />
         </div>
 
-        <div ref={svgContainerRef} className="w-full max-w-[360px] relative touch-none">
+        <div ref={board.svgContainerRef} className="w-full max-w-[360px] relative touch-none">
           <TriangleSVG
             products={puzzle.products}
             placements={placements}
             multiplierPlacements={multiplierPlacements}
-            activeNumber={activeNumber}
-            activeMultiplier={activeTouchIsMultiplier ? (touchDrag?.number as MultiplierCard) : activeMultiplier}
-            dragOverPosition={effectiveDragOver}
+            activeNumber={board.activeNumber}
+            activeMultiplier={board.displayActiveMultiplier}
+            dragOverPosition={board.effectiveDragOver}
             locked={locked}
             accentColor={accentColor}
             dragOverColor="#0ea5e9"
             isAdvanced={isAdvanced}
-            canAutoFillOneAt={isAdvanced ? canAutoFillOneAt : undefined}
-            onCircleClick={handleCircleClick}
-            onDragOver={handleDragOverCircle}
-            onDrop={handleDropOnCircle}
-            onDragLeave={() => setDragOverPosition(null)}
-            onDragStart={handleDragStartFromCircle}
-            onTouchStartCircle={(pos, num, e) => !locked && startTracking(pos, num, e)}
-            onTouchStartCircleTap={!locked ? (pos, e) => startTapTracking('circle', e, pos) : undefined}
-            onMouseDownCircle={!locked ? (pos, num, e) => startMouseTracking(pos, num, e) : undefined}
-            onMouseDownCircleTap={!locked ? (pos, e) => startClickTracking('circle', e, pos) : undefined}
+            canAutoFillOneAt={isAdvanced ? board.canAutoFillOneAt : undefined}
+            onCircleClick={board.handleCircleClick}
+            onDragOver={board.handleDragOverCircle}
+            onDrop={board.handleDropOnCircle}
+            onDragLeave={board.clearDragOver}
+            onDragStart={board.handleDragStartFromCircle}
+            onTouchStartCircle={(pos, num, e) => !locked && board.startTracking(pos, num, e)}
+            onTouchStartCircleTap={
+              !locked ? (pos, e) => board.startTapTracking('circle', e, pos) : undefined
+            }
+            onMouseDownCircle={
+              !locked ? (pos, num, e) => board.startMouseTracking(pos, num, e) : undefined
+            }
+            onMouseDownCircleTap={
+              !locked ? (pos, e) => board.startClickTracking('circle', e, pos) : undefined
+            }
             onRemoveMultiplier={!locked ? onRemoveMultiplier : undefined}
-            onPeelMultiplierDragStart={!locked && isAdvanced ? handlePeelMultiplierDragStart : undefined}
-            onPeelMultiplierTouchStart={!locked && isAdvanced ? (pos, card, e) => startTrackingPeelMultiplier(pos, card, e) : undefined}
-            onPeelMultiplierMouseDown={!locked && isAdvanced ? (pos, card, e) => startMouseTrackingPeelMultiplier(pos, card, e) : undefined}
+            onPeelMultiplierDragStart={
+              !locked && isAdvanced ? board.handlePeelMultiplierDragStart : undefined
+            }
+            onPeelMultiplierTouchStart={
+              !locked && isAdvanced
+                ? (pos, card, e) => board.startTrackingPeelMultiplier(pos, card, e)
+                : undefined
+            }
+            onPeelMultiplierMouseDown={
+              !locked && isAdvanced
+                ? (pos, card, e) => board.startMouseTrackingPeelMultiplier(pos, card, e)
+                : undefined
+            }
           />
           <CycleButtonsOverlay
             placements={placements}
             locked={locked}
             accentColor={accentColor}
-            difficulty={isAdvanced ? 'advanced' : 'basic'}
+            difficulty={board.difficulty}
             onPlace={onPlace}
             onRemoveMultiplier={onRemoveMultiplier}
           />
@@ -336,21 +193,31 @@ export default function SoloGameScreen({
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.stopPropagation();
-            handleEmptySpaceDrop(e);
+            board.handleEmptySpaceDrop(e);
           }}
         >
           <NumberPool
             placements={placements}
             locked={locked}
             accentColor={accentColor}
-            difficulty={isAdvanced ? 'advanced' : 'basic'}
-            activeNumber={activeNumber}
+            difficulty={board.difficulty}
+            activeNumber={board.activeNumber}
             onDragStart={() => {}}
-            onNumberClick={handleNumberClick}
-            onTouchStartNumber={(num, e) => !locked && startTracking('pool', num, e)}
-            onTouchStartNumberTap={!locked ? (num, e) => startTapTracking('number', e, undefined, num) : undefined}
-            onMouseDownNumber={!locked ? (num, e) => startMouseTracking('pool', num, e) : undefined}
-            onMouseDownNumberTap={!locked ? (num, e) => startClickTracking('number', e, undefined, num) : undefined}
+            onNumberClick={board.handleNumberClick}
+            onTouchStartNumber={(num, e) => !locked && board.startTracking('pool', num, e)}
+            onTouchStartNumberTap={
+              !locked
+                ? (num, e) => board.startTapTracking('number', e, undefined, num)
+                : undefined
+            }
+            onMouseDownNumber={
+              !locked ? (num, e) => board.startMouseTracking('pool', num, e) : undefined
+            }
+            onMouseDownNumberTap={
+              !locked
+                ? (num, e) => board.startClickTracking('number', e, undefined, num)
+                : undefined
+            }
           />
         </div>
 
@@ -360,13 +227,27 @@ export default function SoloGameScreen({
               multiplierPlacements={multiplierPlacements}
               locked={locked}
               accentColor={accentColor}
-              activeMultiplier={activeMultiplier}
-              onMultiplierClick={handleMultiplierClick}
+              activeMultiplier={board.activeMultiplier}
+              onMultiplierClick={board.handleMultiplierClick}
               onDragStart={() => {}}
-              onTouchStart={(card, e) => !locked && startTrackingMultiplier(card, e)}
-              onTouchStartTap={!locked ? (card, e) => startTapTracking('multiplier', e, undefined, undefined, card) : undefined}
-              onMouseDown={!locked ? (card, e) => startMouseTrackingMultiplier(card, e) : undefined}
-              onMouseDownTap={!locked ? (card, e) => startClickTracking('multiplier', e, undefined, undefined, card) : undefined}
+              onTouchStart={(card, e) => !locked && board.startTrackingMultiplier(card, e)}
+              onTouchStartTap={
+                !locked
+                  ? (card, e) =>
+                      board.startTapTracking('multiplier', e, undefined, undefined, card)
+                  : undefined
+              }
+              onMouseDown={
+                !locked
+                  ? (card, e) => board.startMouseTrackingMultiplier(card, e)
+                  : undefined
+              }
+              onMouseDownTap={
+                !locked
+                  ? (card, e) =>
+                      board.startClickTracking('multiplier', e, undefined, undefined, card)
+                  : undefined
+              }
             />
           </div>
         )}
@@ -374,12 +255,16 @@ export default function SoloGameScreen({
         {!isCorrect && (
           <button
             onClick={onSubmit}
-            disabled={!allFilled}
+            disabled={!board.allFilled}
             className="flex items-center gap-2 px-8 py-3 rounded-xl text-white font-bold text-base transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105 active:scale-95 mt-2"
             style={{
               backgroundColor: isWrong
-                ? (allFilled ? '#ef4444' : '#9ca3af')
-                : (allFilled ? accentColor : '#9ca3af'),
+                ? board.allFilled
+                  ? '#ef4444'
+                  : '#9ca3af'
+                : board.allFilled
+                  ? accentColor
+                  : '#9ca3af',
             }}
           >
             {isWrong ? (
@@ -397,135 +282,14 @@ export default function SoloGameScreen({
         )}
       </div>
 
-      <DragTrail trail={dragTrail} accentColor={accentColor} />
-
-      {touchDrag && (
-        <div
-          className="fixed pointer-events-none z-50"
-          style={{
-            left: touchDrag.x,
-            top: touchDrag.y - 36,
-            transform: 'translate(-50%, -50%)',
-          }}
-        >
-          {touchDrag.source === 'multiplier-pool' ? (
-            <div
-              className="w-12 h-12 flex items-center justify-center text-amber-100 font-bold text-base shadow-xl"
-              style={{
-                backgroundColor: '#92400e',
-                opacity: 0.9,
-                clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-              }}
-            >
-              ×{touchDrag.number}
-            </div>
-          ) : (
-            <div
-              className="w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-xl shadow-xl"
-              style={{ backgroundColor: accentColor, opacity: 0.85 }}
-            >
-              {touchDrag.number}
-            </div>
-          )}
-        </div>
+      <DragTrail trail={board.dragTrail} accentColor={accentColor} />
+      {board.touchDrag && (
+        <DragPreview
+          touchDrag={board.touchDrag}
+          accentColor={accentColor}
+          multiplierStyle="solo"
+        />
       )}
-    </div>
-  );
-}
-
-function DragTrail({ trail, accentColor }: { trail: TrailPoint[]; accentColor: string }) {
-  if (trail.length < 2) return null;
-  const now = Date.now();
-  return (
-    <>
-      {trail.map((pt, i) => {
-        const age = now - pt.t;
-        const ageFactor = Math.max(0, 1 - age / 400);
-        const indexFactor = trail.length > 1 ? i / (trail.length - 1) : 1;
-        const size = (6 + indexFactor * 10) * ageFactor;
-        const opacity = (0.15 + indexFactor * 0.5) * ageFactor;
-        const scale = size / 16;
-        if (scale < 0.0625 || opacity < 0.02) return null;
-        return (
-          <div
-            key={i}
-            className="fixed pointer-events-none z-40 rounded-full"
-            style={{
-              left: pt.x,
-              top: pt.y,
-              width: 16,
-              height: 16,
-              background: `radial-gradient(circle, ${accentColor} 0%, transparent 70%)`,
-              opacity,
-              transform: `translate(-50%, -50%) scale(${scale})`,
-              willChange: 'transform, opacity',
-            }}
-          />
-        );
-      })}
-    </>
-  );
-}
-
-interface CycleButtonsOverlayProps {
-  placements: Placements;
-  locked: boolean;
-  accentColor: string;
-  difficulty?: import('../../types/game').Difficulty;
-  onPlace: (position: Position, num: PuzzleNumber | null) => void;
-  onRemoveMultiplier?: (position: Position) => void;
-}
-
-function CycleButtonsOverlay({
-  placements,
-  locked,
-  accentColor,
-  difficulty = 'basic',
-  onPlace,
-  onRemoveMultiplier,
-}: CycleButtonsOverlayProps) {
-  const buttonPositions: Record<Position, { left: string; top: string; transform: string }> = {
-    top: { left: '60%', top: '12%', transform: 'translateY(-50%)' },
-    middleLeft: { left: '20%', top: '49.5%', transform: 'translate(-100%, -50%)' },
-    middleRight: { left: '80%', top: '49.5%', transform: 'translateY(-50%)' },
-    bottomLeft: { left: '0%', top: '87%', transform: 'translate(-100%, -50%)' },
-    bottomCenter: { left: '50%', top: '87%', transform: 'translate(-50%, -50%)' },
-    bottomRight: { left: '100%', top: '87%', transform: 'translateY(-50%)' },
-  };
-
-  const positions: Position[] = [
-    'top',
-    'middleLeft',
-    'middleRight',
-    'bottomLeft',
-    'bottomCenter',
-    'bottomRight',
-  ];
-
-  return (
-    <div className="absolute inset-0 pointer-events-none">
-      {positions.map((position) => (
-        <div
-          key={position}
-          className="absolute pointer-events-none"
-          style={{
-            left: buttonPositions[position].left,
-            top: buttonPositions[position].top,
-            transform: buttonPositions[position].transform,
-          }}
-        >
-          <CycleButtons
-            position={position}
-            placements={placements}
-            locked={locked}
-            accentColor={accentColor}
-            difficulty={difficulty}
-            onPlace={onPlace}
-            onRemoveMultiplier={onRemoveMultiplier}
-            horizontal={position === 'bottomCenter'}
-          />
-        </div>
-      ))}
     </div>
   );
 }

@@ -9,29 +9,18 @@ import type {
   PlayerState,
   Difficulty,
   MultiplierCard,
-  MultiplierPlacements,
-  Placements,
 } from '../types/game';
 import { selectTwoPuzzles, validateAnswer, generateAdvancedPuzzles } from '../lib/puzzleEngine';
 import { createSession, saveRound, saveResult } from '../lib/gameDb';
-
-const BASIC_NUMBERS: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
-const ADVANCED_NUMBERS: PuzzleNumber[] = [1, 1, 5, 7, 11, 13];
-
-function countValues(placements: Placements): Map<PuzzleNumber, number> {
-  const counts = new Map<PuzzleNumber, number>();
-  for (const val of Object.values(placements)) {
-    if (val != null) counts.set(val, (counts.get(val) ?? 0) + 1);
-  }
-  return counts;
-}
-
-function isCardUsed(card: MultiplierCard, multiplierPlacements: MultiplierPlacements): boolean {
-  for (const cards of Object.values(multiplierPlacements)) {
-    if (cards && cards.includes(card)) return true;
-  }
-  return false;
-}
+import { playPlace, playSubmit, playerSide } from '../lib/sounds';
+import {
+  applyPeelMultiplier,
+  applyPlaceMultiplier,
+  applyPlaceNumber,
+  applyRemoveMultiplier,
+  applySwap,
+  isCardUsed,
+} from '../lib/placements';
 
 const OPPONENT_DEADLINE_MS = 30_000;
 
@@ -66,6 +55,8 @@ const initialState: GameState = {
 
 export function useGameState() {
   const [state, setState] = useState<GameState>(initialState);
+  const stateRef = useRef(state);
+  stateRef.current = state;
   const deadlineTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const countdownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -220,20 +211,30 @@ export function useGameState() {
     (player: 'player1' | 'player2') => {
       clearTimers();
 
-      setState((prev) => {
-        if (prev.phase !== 'playing' && prev.phase !== 'oneSubmitted') return prev;
+      const prev = stateRef.current;
+      if (prev.phase !== 'playing' && prev.phase !== 'oneSubmitted') return;
+      if (prev[player].submitted) return;
+      if (prev.opponentDeadline !== null && Date.now() > prev.opponentDeadline) return;
 
-        const playerState = prev[player];
+      // Cue when the first side locks in (deadline phase starts)
+      if (!prev.player1.submitted && !prev.player2.submitted) {
+        playSubmit(playerSide(player));
+      }
+
+      setState((current) => {
+        if (current.phase !== 'playing' && current.phase !== 'oneSubmitted') return current;
+
+        const playerState = current[player];
         const otherPlayer = player === 'player1' ? 'player2' : 'player1';
-        const otherState = prev[otherPlayer];
+        const otherState = current[otherPlayer];
 
-        if (playerState.submitted) return prev;
+        if (playerState.submitted) return current;
 
         const now = Date.now();
 
-        if (prev.opponentDeadline !== null && now > prev.opponentDeadline) return prev;
+        if (current.opponentDeadline !== null && now > current.opponentDeadline) return current;
 
-        const timeMs = prev.roundStartTime ? now - prev.roundStartTime : 0;
+        const timeMs = current.roundStartTime ? now - current.roundStartTime : 0;
 
         const updatedPlayer: PlayerState = {
           ...playerState,
@@ -243,7 +244,7 @@ export function useGameState() {
         };
 
         const newState = {
-          ...prev,
+          ...current,
           [player]: updatedPlayer,
         };
 
@@ -284,45 +285,30 @@ export function useGameState() {
 
   const placeNumber = useCallback(
     (player: 'player1' | 'player2', position: Position, num: PuzzleNumber | null) => {
-      setState((prev) => {
-        if (prev[player].submitted) return prev;
-        if (prev.opponentDeadline !== null && Date.now() > prev.opponentDeadline) return prev;
+      const prev = stateRef.current;
+      if (prev[player].submitted) return;
+      if (prev.opponentDeadline !== null && Date.now() > prev.opponentDeadline) return;
+      if (num !== null) playPlace(playerSide(player));
 
-        const currentPlacements = { ...prev[player].placements };
-        const currentMultiplierPlacements: MultiplierPlacements = { ...prev[player].multiplierPlacements };
+      setState((current) => {
+        if (current[player].submitted) return current;
+        if (current.opponentDeadline !== null && Date.now() > current.opponentDeadline) return current;
 
-        if (num === null) {
-          delete currentPlacements[position];
-          delete currentMultiplierPlacements[position];
-        } else {
-          const placedCounts = countValues(currentPlacements);
-          const numbers = prev.difficulty === 'advanced' ? ADVANCED_NUMBERS : BASIC_NUMBERS;
-          const totalAvailable = numbers.filter((n) => n === num).length;
-          const currentlyPlaced = placedCounts.get(num) ?? 0;
-          const alreadyAtPosition = currentPlacements[position] === num;
-
-          if (!alreadyAtPosition && currentlyPlaced >= totalAvailable) {
-            const positions = Object.entries(currentPlacements) as [Position, PuzzleNumber][];
-            const matchPos = positions.find(([pos, val]) => val === num && pos !== position);
-            if (matchPos) {
-              delete currentPlacements[matchPos[0]];
-              delete currentMultiplierPlacements[matchPos[0]];
-            }
-          }
-
-          const hasExistingMultiplier = currentMultiplierPlacements[position] != null;
-          if (currentPlacements[position] !== num && currentPlacements[position] != null && !hasExistingMultiplier) {
-            delete currentMultiplierPlacements[position];
-          }
-          currentPlacements[position] = num;
-        }
+        const next = applyPlaceNumber(
+          {
+            placements: current[player].placements,
+            multiplierPlacements: current[player].multiplierPlacements,
+          },
+          position,
+          num,
+          current.difficulty,
+        );
 
         return {
-          ...prev,
+          ...current,
           [player]: {
-            ...prev[player],
-            placements: currentPlacements,
-            multiplierPlacements: currentMultiplierPlacements,
+            ...current[player],
+            ...next,
           },
         };
       });
@@ -332,35 +318,29 @@ export function useGameState() {
 
   const swapPositions = useCallback(
     (player: 'player1' | 'player2', from: Position, to: Position) => {
-      setState((prev) => {
-        if (prev[player].submitted) return prev;
-        if (prev.opponentDeadline !== null && Date.now() > prev.opponentDeadline) return prev;
-        const currentPlacements = { ...prev[player].placements };
-        const currentMultiplierPlacements: MultiplierPlacements = { ...prev[player].multiplierPlacements };
+      const prev = stateRef.current;
+      if (prev[player].submitted) return;
+      if (prev.opponentDeadline !== null && Date.now() > prev.opponentDeadline) return;
+      if (from !== to) playPlace(playerSide(player));
 
-        const fromVal = currentPlacements[from];
-        const toVal = currentPlacements[to];
-        const fromMult = currentMultiplierPlacements[from];
-        const toMult = currentMultiplierPlacements[to];
+      setState((current) => {
+        if (current[player].submitted) return current;
+        if (current.opponentDeadline !== null && Date.now() > current.opponentDeadline) return current;
 
-        if (fromVal !== undefined) currentPlacements[to] = fromVal;
-        else delete currentPlacements[to];
-
-        if (toVal !== undefined) currentPlacements[from] = toVal;
-        else delete currentPlacements[from];
-
-        if (fromMult !== undefined) currentMultiplierPlacements[to] = fromMult;
-        else delete currentMultiplierPlacements[to];
-
-        if (toMult !== undefined) currentMultiplierPlacements[from] = toMult;
-        else delete currentMultiplierPlacements[from];
+        const next = applySwap(
+          {
+            placements: current[player].placements,
+            multiplierPlacements: current[player].multiplierPlacements,
+          },
+          from,
+          to,
+        );
 
         return {
-          ...prev,
+          ...current,
           [player]: {
-            ...prev[player],
-            placements: currentPlacements,
-            multiplierPlacements: currentMultiplierPlacements,
+            ...current[player],
+            ...next,
           },
         };
       });
@@ -370,22 +350,33 @@ export function useGameState() {
 
   const placeMultiplier = useCallback(
     (player: 'player1' | 'player2', position: Position, card: MultiplierCard) => {
-      setState((prev) => {
-        if (prev[player].submitted) return prev;
-        if (prev.opponentDeadline !== null && Date.now() > prev.opponentDeadline) return prev;
-        if (isCardUsed(card, prev[player].multiplierPlacements)) return prev;
+      const prev = stateRef.current;
+      if (prev[player].submitted) return;
+      if (prev.opponentDeadline !== null && Date.now() > prev.opponentDeadline) return;
+      if (isCardUsed(card, prev[player].multiplierPlacements)) return;
+      const existing = prev[player].multiplierPlacements[position] ?? [];
+      if (existing.length >= 2) return;
+      playPlace(playerSide(player));
 
-        const currentMultiplierPlacements: MultiplierPlacements = { ...prev[player].multiplierPlacements };
-        const existing = currentMultiplierPlacements[position] ?? [];
-        if (existing.length >= 2) return prev;
+      setState((current) => {
+        if (current[player].submitted) return current;
+        if (current.opponentDeadline !== null && Date.now() > current.opponentDeadline) return current;
 
-        currentMultiplierPlacements[position] = [...existing, card];
+        const next = applyPlaceMultiplier(
+          {
+            placements: current[player].placements,
+            multiplierPlacements: current[player].multiplierPlacements,
+          },
+          position,
+          card,
+        );
+        if (!next) return current;
 
         return {
-          ...prev,
+          ...current,
           [player]: {
-            ...prev[player],
-            multiplierPlacements: currentMultiplierPlacements,
+            ...current[player],
+            ...next,
           },
         };
       });
@@ -398,13 +389,20 @@ export function useGameState() {
       setState((prev) => {
         if (prev[player].submitted) return prev;
         if (prev.opponentDeadline !== null && Date.now() > prev.opponentDeadline) return prev;
-        const currentMultiplierPlacements = { ...prev[player].multiplierPlacements };
-        delete currentMultiplierPlacements[position];
+
+        const next = applyRemoveMultiplier(
+          {
+            placements: prev[player].placements,
+            multiplierPlacements: prev[player].multiplierPlacements,
+          },
+          position,
+        );
+
         return {
           ...prev,
           [player]: {
             ...prev[player],
-            multiplierPlacements: currentMultiplierPlacements,
+            ...next,
           },
         };
       });
@@ -418,21 +416,22 @@ export function useGameState() {
       setState((prev) => {
         if (prev[player].submitted) return prev;
         if (prev.opponentDeadline !== null && Date.now() > prev.opponentDeadline) return prev;
-        const stack = prev[player].multiplierPlacements[position];
-        if (!stack || stack.length === 0) return prev;
-        peeled = stack[stack.length - 1];
-        const newStack = stack.slice(0, -1);
-        const currentMultiplierPlacements: MultiplierPlacements = { ...prev[player].multiplierPlacements };
-        if (newStack.length === 0) {
-          delete currentMultiplierPlacements[position];
-        } else {
-          currentMultiplierPlacements[position] = newStack;
-        }
+
+        const result = applyPeelMultiplier(
+          {
+            placements: prev[player].placements,
+            multiplierPlacements: prev[player].multiplierPlacements,
+          },
+          position,
+        );
+        if (!result) return prev;
+        peeled = result.peeled;
+
         return {
           ...prev,
           [player]: {
             ...prev[player],
-            multiplierPlacements: currentMultiplierPlacements,
+            ...result.pieces,
           },
         };
       });

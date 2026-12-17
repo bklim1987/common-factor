@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { Trophy, RotateCcw } from 'lucide-react';
 import type { GameState, RoundResult } from '../../types/game';
+import { playWinner, playDraw, playerSide } from '../../lib/sounds';
 
 interface MatchResultScreenProps {
   state: GameState;
@@ -18,6 +20,14 @@ export default function MatchResultScreen({
   if (p1Wins > p2Wins) overallWinner = 'player1';
   else if (p2Wins > p1Wins) overallWinner = 'player2';
   else overallWinner = 'draw';
+
+  useEffect(() => {
+    if (overallWinner === 'draw') {
+      playDraw();
+    } else {
+      playWinner(playerSide(overallWinner));
+    }
+  }, [overallWinner]);
 
   const winnerName =
     overallWinner === 'player1'

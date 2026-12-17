@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { Check, X, Clock, ArrowRight, Trophy } from 'lucide-react';
 import type { GameState } from '../../types/game';
+import { playWinner, playDraw, playerSide } from '../../lib/sounds';
 
 interface RoundResultScreenProps {
   state: GameState;
@@ -14,6 +16,16 @@ export default function RoundResultScreen({
 }: RoundResultScreenProps) {
   const { player1, player2, currentRound, totalRounds, roundResults } = state;
   const latestResult = roundResults[roundResults.length - 1];
+
+  useEffect(() => {
+    if (!latestResult) return;
+    if (latestResult.winner === 'draw') {
+      playDraw();
+    } else {
+      playWinner(playerSide(latestResult.winner));
+    }
+  }, [latestResult?.roundNumber, latestResult?.winner]);
+
   if (!latestResult) return null;
 
   const hasMoreRounds = currentRound < totalRounds;

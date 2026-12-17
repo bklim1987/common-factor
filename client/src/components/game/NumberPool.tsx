@@ -1,7 +1,5 @@
 import type { PuzzleNumber, Placements, Difficulty } from '../../types/game';
-
-const BASIC_POOL: PuzzleNumber[] = [1, 2, 3, 5, 7, 11];
-const ADVANCED_POOL: PuzzleNumber[] = [1, 1, 5, 7, 11, 13];
+import { getPoolNumbers } from '../../lib/numberPool';
 
 interface NumberPoolProps {
   placements: Placements;
@@ -30,7 +28,7 @@ export default function NumberPool({
   onMouseDownNumber,
   onMouseDownNumberTap,
 }: NumberPoolProps) {
-  const poolNumbers = difficulty === 'advanced' ? ADVANCED_POOL : BASIC_POOL;
+  const poolNumbers = getPoolNumbers(difficulty);
 
   const placedValues = Object.values(placements).filter((v) => v != null) as PuzzleNumber[];
   const placedCounts = new Map<PuzzleNumber, number>();

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import type { GameMode, Difficulty } from './types/game';
 import { useGameState } from './hooks/useGameState';
 import { useSoloGameState } from './hooks/useSoloGameState';
+import { unlockAudio } from './lib/sounds';
 import LandingScreen from './components/screens/LandingScreen';
 import CountdownScreen from './components/screens/CountdownScreen';
 import GameScreen from './components/screens/GameScreen';
@@ -19,6 +20,17 @@ function App() {
 
   const versus = useGameState();
   const solo = useSoloGameState();
+
+  // Unlock Web Audio on first user gesture (browser autoplay policy)
+  useEffect(() => {
+    const unlock = () => unlockAudio();
+    window.addEventListener('pointerdown', unlock, { once: true });
+    window.addEventListener('keydown', unlock, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, []);
 
   // Toggle body class to control overflow behavior
   useEffect(() => {
